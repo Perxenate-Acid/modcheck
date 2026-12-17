@@ -2,7 +2,7 @@
   "ui": {
     "window.title": {
       "en": "ModCheck v{version} modified by Perxenate_Acid (original authors: RedLime and tildejustin)",
-      "zh": "ModCheck v{version}（改版作者Perxenate_Acid；原作者：RedLime 和 tildejustin）"
+      "zh": "ModCheck v{version}（改版作者Perxenate_Acid；原作者：RedLime和tildejustin）"
     },
     "notice.mirrorDelay": {
       "en": "Due to technical reasons, the mirror sources used by this software may lag about 1 day behind the official sources.",
