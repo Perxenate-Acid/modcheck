@@ -8,6 +8,7 @@ import java.net.URI
 import java.nio.file.*
 import java.util.*
 import javax.swing.JOptionPane
+import javax.swing.SwingUtilities
 import kotlin.io.path.*
 
 object ModCheckUtils {
@@ -40,7 +41,12 @@ object ModCheckUtils {
     }
 
     fun writeConfig(dir: Path) {
-        val config = Config(dir.toString())
+        val config = Config(dir.toString(), readConfig()?.language ?: Localization.language.code)
+        this.config.writeText(json.encodeToString(config))
+    }
+
+    fun writeLanguagePreference(language: String) {
+        val config = Config(readConfig()?.filepath ?: "", language)
         this.config.writeText(json.encodeToString(config))
     }
 
@@ -56,10 +62,18 @@ object ModCheckUtils {
     }
 
     fun latestVersion(): String? {
-        val urlRequest = URI.create("https://api.github.com/repos/tildejustin/modcheck/releases/latest").toURL().readText()
-        val jsonObject = json.parseToJsonElement(urlRequest).jsonObject
-        val newVersion = jsonObject["tag_name"]?.jsonPrimitive?.content ?: return null
-        return newVersion
+        // Release information comes from this fork's GitHub releases. Failures
+        // must be non-fatal: in restricted networks the GUI should keep working
+        // without updates.
+        val response = Downloader.fetchTextQuick(
+            "https://api.github.com/repos/${ModCheck.GITHUB_REPO}/releases/latest"
+        ) ?: return null
+        return try {
+            val jsonObject = json.parseToJsonElement(response).jsonObject
+            jsonObject["tag_name"]?.jsonPrimitive?.content
+        } catch (_: Exception) {
+            null
+        }
     }
 
     val json = Json { ignoreUnknownKeys = true; prettyPrint = true; prettyPrintIndent = "  " }
@@ -82,23 +96,52 @@ object ModCheckUtils {
     }
 
     fun checkForUpdates(verbose: Boolean) {
-        val latestVersion = latestVersion()
-        if (latestVersion != null && latestVersion > ModCheck.applicationVersion) {
-            val result = JOptionPane.showOptionDialog(
-                null,
-                "<html><body>Found new ModCheck update!<br><br>Current Version : " + ModCheck.applicationVersion + "<br>Updated Version : " + latestVersion + "</body></html>",
-                "Update Checker",
-                JOptionPane.YES_NO_CANCEL_OPTION,
-                JOptionPane.PLAIN_MESSAGE,
-                null,
-                arrayOf("Download", "Cancel"),
-                "Download"
-            )
-            if (result == 0) {
-                Desktop.getDesktop().browse(URI.create("https://github.com/tildejustin/modcheck/releases/latest"))
+        // Never block the download executor or the Swing event thread on the
+        // GitHub release feed (which may be unreachable in restricted networks).
+        val worker = Thread {
+            val latestVersion = latestVersion()
+            SwingUtilities.invokeLater {
+                if (latestVersion == null) {
+                    if (verbose) {
+                        JOptionPane.showMessageDialog(
+                            ModCheck.frameInstance,
+                            Localization.text("updateChecker.unreachable.message")
+                        )
+                    }
+                    return@invokeLater
+                }
+
+                if (latestVersion > ModCheck.applicationVersion) {
+                    val message = Localization.format(
+                        "updateChecker.found.message",
+                        "currentVersion" to ModCheck.applicationVersion,
+                        "latestVersion" to latestVersion
+                    ).replace("\n", "<br>")
+                    val result = JOptionPane.showOptionDialog(
+                        null,
+                        "<html><body>$message</body></html>",
+                        Localization.text("updateChecker.found.title"),
+                        JOptionPane.YES_NO_CANCEL_OPTION,
+                        JOptionPane.PLAIN_MESSAGE,
+                        null,
+                        arrayOf(
+                            Localization.text("common.download"),
+                            Localization.text("common.cancel")
+                        ),
+                        Localization.text("common.download")
+                    )
+                    if (result == 0) {
+                        Desktop.getDesktop().browse(URI.create("https://github.com/${ModCheck.GITHUB_REPO}/releases/latest"))
+                    }
+                } else if (verbose) {
+                    JOptionPane.showMessageDialog(
+                        ModCheck.frameInstance,
+                        Localization.text("updateChecker.latest.message")
+                    )
+                }
             }
-        } else if (verbose) {
-            JOptionPane.showMessageDialog(ModCheck.frameInstance, "You are using the latest version!")
         }
+        worker.isDaemon = true
+        worker.start()
     }
 }

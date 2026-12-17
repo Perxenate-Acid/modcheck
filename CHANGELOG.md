@@ -1,0 +1,51 @@
+# Changelog
+
+## 3.2.0-modded (2026-12-17)
+
+First release of the modded fork. Based on upstream 3.2.0.
+
+### Changes
+
+- Added Gitee mirrors and fallback sources for metadata and mod downloads. Downloads now use explicit timeouts and retries, detect the system proxy, fall back to a direct connection, and can use `GITEE_TOKEN` / `GITEE_ACCESS_TOKEN` for a higher Gitee API quota. `raw.giteeusercontent.com` is resolved through AliDNS over HTTPS; other hosts fall back to it when system DNS fails.
+- Instance selection now detects the Minecraft version from Prism/MultiMC metadata or vanilla launcher profiles and selects it automatically. `Update existing mods` uses each instance's own version and reports failed mods with their reasons.
+- Added automatic Set Spawn detection: Set Seed mode is selected when a selected instance has `setspawnmod`, and Random Seed is restored when it does not.
+- Added non-blocking Fabric loader warnings. 1.14+ instances get guidance for their launcher settings; 1.3–1.13 instances get a link to Legacy Fabric.
+- Added a Fabric API warning with a `Delete Fabric API` button. Deletion only happens after confirmation.
+- Added an OptiFine warning for versions before 1.13, mentioning the 1.12 Oneshot SSG rule.
+- Added Chunkcacher detection for Minecraft 1.16.1 and 1.15.2 in both Download and Update existing mods. It uses the same delete confirmation flow as ServerSideRNG.
+- Added an English / Simplified Chinese language menu. UI text, dialogs, warnings, common Swing controls and known mod descriptions use the reviewed translations. The language choice is saved in `modcheck.json`.
+- Added the mirror-lag notice at the top of the window.
+- Centered the Run Type and operating system radio options. The two Optional checkboxes stay left-aligned.
+- Changed the version to `3.2.0-modded`. The window title now credits RedLime and tildejustin as original authors and Perxenate_Acid as the fork maintainer.
+- The CLI has been removed. The jar now only starts the GUI and ignores arguments.
+- The Changelog and Check for updates menu items and the startup update check are temporarily disabled with `FeatureFlags.UPDATE_FEATURES_ENABLED = false`. The menu's release links and update-check endpoints now point to this fork's GitHub releases. The update code is still present.
+
+### AI use
+
+Code changes, localization port and documentation for this release were prepared with assistance from DeepSeek Harness (an AI coding assistant). The fork maintainer edited the translation table and makes the final release decisions.
+
+---
+
+## 3.2.0-modded（2026-12-17）
+
+这个改版的第一个版本，基于上游 3.2.0。
+
+### 改动
+
+- 为模组元数据和模组下载增加了 Gitee 镜像和备用来源。下载现在有明确的超时和重试，会检测系统代理、在失败时改走直连，也支持用 `GITEE_TOKEN` / `GITEE_ACCESS_TOKEN` 提高 Gitee API 的额度。`raw.giteeusercontent.com` 通过 AliDNS 的 HTTPS DNS 解析，其他域名在系统 DNS 失败时回退到它。
+- 选中实例时，会从 Prism/MultiMC 元数据或原版启动器配置中识别 Minecraft 版本并自动选中。`更新已安装模组` 会按每个实例自己的版本检查，并列出失败的模组和原因。
+- 增加了 Set Spawn 自动检测：选中的实例里有 `setspawnmod` 时切到固定种子模式，没有时恢复到随机种子。
+- 增加了不拦截操作的 Fabric 加载器提示。1.14 及以上会给出启动器实例设置的指引，1.3 到 1.13 会链接到 Legacy Fabric 的说明。
+- 增加了 Fabric API 提示和 `删除 Fabric API` 按钮。只有确认后才会删除。
+- 为 1.13 以前的版本增加了 OptiFine 提示，包含 1.12 Oneshot SSG 的规则。
+- 在 Minecraft 1.16.1 和 1.15.2 的 `下载`、`更新已安装模组` 中都增加了 Chunkcacher 检测，使用与 ServerSideRNG 相同的删除确认流程。
+- 增加了 English / 简体中文语言菜单。界面文字、对话框、警告、Swing 常用控件和已知模组说明使用审校后的译文。语言选择保存在 `modcheck.json`。
+- 在窗口顶部增加了镜像延迟提示。
+- 将侧栏的速通类型和操作系统单选项居中；`可选` 下的两个复选项保持左对齐。
+- 版本号改为 `3.2.0-modded`。窗口标题现在注明原作者 RedLime 和 tildejustin，以及改版作者 Perxenate_Acid。
+- 移除了命令行入口。jar 现在只启动 GUI，并忽略传入的参数。
+- 通过 `FeatureFlags.UPDATE_FEATURES_ENABLED = false` 暂时关闭了 `改版更新日志`、`检查改版更新` 菜单项和启动时的更新检查。菜单里的发布链接和更新检查地址已指向这个 fork 的 GitHub Releases，更新相关代码仍然保留。
+
+### AI 使用
+
+这个版本的代码改动、翻译移植和文档在 DeepSeek Harness（AI 编程助手）的辅助下完成。翻译表由维护者修改，最终发布内容由维护者决定。

@@ -1,10 +1,10 @@
 package com.pistacium.modcheck.util
 
-enum class ModCheckStatus(val description: String) {
+enum class ModCheckStatus(val key: String) {
     IDLE(""),
-    LOADING_AVAILABLE_VERSIONS("Loading available versions info"),
-    LOADING_MOD_LIST("Loading mod list"),
-    LOADING_MOD_RESOURCE("Loading mod's resource"),
-    GETTING_INSTALLED_MODS("Getting installed mods info"),
-    DOWNLOADING_MOD_FILE("Downloading file")
+    LOADING_AVAILABLE_VERSIONS("status.loadingAvailableVersions"),
+    LOADING_MOD_LIST("status.loadingModList"),
+    LOADING_MOD_RESOURCE("status.loadingModResource"),
+    GETTING_INSTALLED_MODS("status.gettingInstalledMods"),
+    DOWNLOADING_MOD_FILE("status.downloadingFile")
 }

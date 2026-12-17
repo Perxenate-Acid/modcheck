@@ -1,0 +1,170 @@
+package com.pistacium.modcheck.util
+
+import java.net.URI
+import java.net.URLDecoder
+import java.util.Locale
+
+/**
+ * Source URL handling for this local build.
+ *
+ * GitHub-hosted mod downloads are redirected to the public Gitee mirrors, and
+ * Modrinth's CDN is accessed through a stable global domain with fallbacks.
+ */
+object SourceUrls {
+    const val GITEE_OWNER = "Perxenate_Acid"
+
+    private const val GITEE_BASE = "https://gitee.com/$GITEE_OWNER"
+
+    private const val GITEE_META_RAW = "$GITEE_BASE/mcsr-meta/raw/schema-7/mods.json"
+
+    val metadataUrls: List<String> = listOfNotNull(
+        GITEE_META_RAW,
+        "https://meta.mc.sr/schema-7/mods.json",
+        giteeContentsApiUrl(GITEE_META_RAW)
+    )
+
+    private const val MODRINTH_PRIMARY = "cdn-raw.modrinth.com"
+    private const val MODRINTH_CDN = "cdn.modrinth.com"
+    private const val MODRINTH_CN_FALLBACK = "cdn-alt.modrinth.com"
+    private const val MODRINTH_MIRROR = "mod.mcimirror.top"
+
+    private val GITHUB_REPOSITORY_MIRRORS = listOf(
+        "https://github.com/Minecraft-Java-Edition-Speedrunning/legal-mods" to "$GITEE_BASE/legal-mods-mcsr",
+        "https://github.com/tildejustin/mc_af-legal-mods" to "$GITEE_BASE/mc_af-legal-mods"
+    )
+
+    private val GITHUB_RAW_MIRRORS = listOf(
+        "https://raw.githubusercontent.com/Minecraft-Java-Edition-Speedrunning/legal-mods/" to "$GITEE_BASE/legal-mods-mcsr/raw/",
+        "https://raw.githubusercontent.com/tildejustin/mc_af-legal-mods/" to "$GITEE_BASE/mc_af-legal-mods/raw/"
+    )
+
+    fun rewriteDownloadUrl(url: String): String {
+        var rewritten = url
+
+        for ((github, gitee) in GITHUB_REPOSITORY_MIRRORS) {
+            if (rewritten == github || rewritten.startsWith("$github/")) {
+                rewritten = gitee + rewritten.removePrefix(github)
+                break
+            }
+        }
+
+        for ((githubRaw, giteeRaw) in GITHUB_RAW_MIRRORS) {
+            if (rewritten.startsWith(githubRaw)) {
+                rewritten = giteeRaw + rewritten.removePrefix(githubRaw)
+                break
+            }
+        }
+
+        for (host in listOf(MODRINTH_CDN, MODRINTH_CN_FALLBACK)) {
+            val prefix = "https://$host/"
+            if (rewritten.startsWith(prefix)) {
+                rewritten = "https://$MODRINTH_PRIMARY/" + rewritten.removePrefix(prefix)
+                break
+            }
+        }
+
+        return encodeUrl(rewritten)
+    }
+
+    /** Candidate URLs for one download, ordered from preferred to fallback. */
+    fun downloadUrlCandidates(url: String): List<String> {
+        val primary = rewriteDownloadUrl(url)
+        val candidates = LinkedHashSet<String>()
+        candidates.add(primary)
+
+        // Prefer the global CDN, then the China-friendly mirror, and finally
+        // the ordinary CDN that may redirect Chinese users to cdn-alt.
+        val modrinthHosts = listOf(MODRINTH_PRIMARY, MODRINTH_MIRROR, MODRINTH_CDN)
+        for (host in modrinthHosts) {
+            val prefix = "https://$host/"
+            if (primary.startsWith(prefix)) {
+                val suffix = primary.removePrefix(prefix)
+                for (fallbackHost in modrinthHosts) {
+                    if (fallbackHost != host) {
+                        candidates.add("https://$fallbackHost/$suffix")
+                    }
+                }
+                break
+            }
+        }
+
+        // Without a proxy some networks reset raw.giteeusercontent.com.
+        // Gitee's contents API is served from gitee.com itself, so it is a
+        // no-proxy fallback (anonymous quota is limited, see Downloader).
+        giteeContentsApiUrl(primary)?.let { candidates.add(it) }
+
+        return candidates.toList()
+    }
+
+    /**
+     * Convert a Gitee raw URL into the same file via the Gitee contents API.
+     *
+     * Example:
+     * https://gitee.com/owner/repo/raw/<ref>/<path>
+     * -> https://gitee.com/api/v5/repos/owner/repo/contents/<path>?ref=<ref>
+     */
+    fun giteeContentsApiUrl(giteeRawUrl: String): String? {
+        val uri = try {
+            URI.create(encodeUrl(giteeRawUrl))
+        } catch (_: Exception) {
+            return null
+        }
+        val host = uri.host?.lowercase(Locale.ROOT) ?: return null
+        if (host != "gitee.com" && host != "raw.giteeusercontent.com") return null
+
+        val segments = uri.rawPath.split('/').filter { it.isNotEmpty() }
+        if (segments.size < 5 || segments[2] != "raw") return null
+
+        val owner = segments[0]
+        val repo = segments[1]
+        val ref = segments[3]
+        val path = segments.drop(4).joinToString("/")
+        return "https://gitee.com/api/v5/repos/$owner/$repo/contents/$path?ref=$ref"
+    }
+
+    /** The real file name, decoded from the URL path (or OptiFine's `f` query). */
+    fun fileNameFromUrl(url: String): String {
+        val uri = URI.create(encodeUrl(url))
+        val host = uri.host?.lowercase(Locale.ROOT)
+
+        if (host == "optifine.net" && uri.path == "/download") {
+            val queryFile = uri.rawQuery
+                ?.split('&')
+                ?.firstOrNull { it.startsWith("f=") }
+                ?.substringAfter('=')
+            if (!queryFile.isNullOrEmpty()) {
+                return percentDecode(queryFile)
+            }
+        }
+
+        val lastSegment = uri.rawPath.substringAfterLast('/')
+        return percentDecode(lastSegment)
+    }
+
+    private fun percentDecode(value: String): String =
+        URLDecoder.decode(value.replace("+", "%2B"), "UTF-8")
+
+    private fun encodeUrl(url: String): String {
+        val allowed = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~:/?#[]@!$&'()*+,;=%"
+        val result = StringBuilder(url.length + 8)
+        var index = 0
+
+        while (index < url.length) {
+            val codePoint = url.codePointAt(index)
+            if (codePoint in 0x21..0x7E && allowed.indexOf(codePoint.toChar()) >= 0) {
+                result.append(codePoint.toChar())
+            } else {
+                val bytes = String(Character.toChars(codePoint)).toByteArray(Charsets.UTF_8)
+                for (byte in bytes) {
+                    val value = byte.toInt() and 0xFF
+                    result.append('%')
+                    result.append("0123456789ABCDEF"[value ushr 4])
+                    result.append("0123456789ABCDEF"[value and 0x0F])
+                }
+            }
+            index += Character.charCount(codePoint)
+        }
+
+        return result.toString()
+    }
+}

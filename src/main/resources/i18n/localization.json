@@ -1,0 +1,720 @@
+{
+  "ui": {
+    "window.title": {
+      "en": "ModCheck v{version} modified by Perxenate_Acid (original authors: RedLime and tildejustin)",
+      "zh": "ModCheck v{version}（改版作者Perxenate_Acid；原作者：RedLime 和 tildejustin）"
+    },
+    "notice.mirrorDelay": {
+      "en": "Due to technical reasons, the mirror sources used by this software may lag about 1 day behind the official sources.",
+      "zh": "由于技术原因，本软件使用的镜像源对比官方源可能会有约1天的延迟。"
+    },
+    "common.download": {
+      "en": "Download",
+      "zh": "下载"
+    },
+    "common.cancel": {
+      "en": "Cancel",
+      "zh": "取消"
+    },
+    "main.selectInstancePaths": {
+      "en": "Select Instance Paths",
+      "zh": "选择实例路径"
+    },
+    "main.selectInstancePaths.tooltip": {
+      "en": "You may select multiple instances  pressing the Shift or Ctrl key",
+      "zh": "按住Shift或Ctrl键可同时选择多个实例"
+    },
+    "main.selected.none": {
+      "en": "Selected Instances: none",
+      "zh": "已选实例：无"
+    },
+    "main.selected.format": {
+      "en": "Selected Instances{versionPart}: {paths}{modeNotice}",
+      "zh": "已选实例{versionPart}：{paths}{modeNotice}"
+    },
+    "main.selected.versionPart": {
+      "en": " [MC {versions}]",
+      "zh": " [MC {versions}]"
+    },
+    "main.selected.more": {
+      "en": "and {count} more...",
+      "zh": "以及另外 {count} 个……"
+    },
+    "main.selected.tooltipFormat": {
+      "en": "{instanceName}: {version}",
+      "zh": "{instanceName}：{version}"
+    },
+    "main.selected.versionUnknown": {
+      "en": "version unknown",
+      "zh": "版本未知"
+    },
+    "main.minecraftVersion": {
+      "en": "Minecraft Version:",
+      "zh": "Minecraft版本："
+    },
+    "main.runType": {
+      "en": "Run Type",
+      "zh": "速通类型"
+    },
+    "main.randomSeed": {
+      "en": "Random Seed",
+      "zh": "随机种子"
+    },
+    "main.setSeed": {
+      "en": "Set Seed",
+      "zh": "固定种子"
+    },
+    "main.os": {
+      "en": "OS",
+      "zh": "操作系统"
+    },
+    "main.os.windows": {
+      "en": "Windows",
+      "zh": "Windows"
+    },
+    "main.os.mac": {
+      "en": "Mac",
+      "zh": "Mac"
+    },
+    "main.os.linux": {
+      "en": "Linux",
+      "zh": "Linux"
+    },
+    "main.optional": {
+      "en": "Optional",
+      "zh": "可选"
+    },
+    "main.accessibility": {
+      "en": "Accessibility",
+      "zh": "无障碍（Extra Options）"
+    },
+    "main.obsolete": {
+      "en": "Obsolete",
+      "zh": "过时模组"
+    },
+    "main.selectAllRecommends": {
+      "en": "Select All Recommended",
+      "zh": "选择所有推荐的模组"
+    },
+    "main.deselectAll": {
+      "en": "Deselect All",
+      "zh": "取消选择全部"
+    },
+    "main.deleteAllJar": {
+      "en": "Delete all .jar files",
+      "zh": "删除所有.jar文件"
+    },
+    "main.updateExistingMods": {
+      "en": "Update existing mods",
+      "zh": "更新已安装模组"
+    },
+    "main.status.idle": {
+      "en": "Idle...",
+      "zh": "空闲..."
+    },
+    "main.status.loadingModInfo": {
+      "en": "Loading information of {modName}",
+      "zh": "正在加载 {modName} 的信息"
+    },
+    "main.status.downloadingMod": {
+      "en": "Downloading {modName}",
+      "zh": "正在下载 {modName}"
+    },
+    "main.mode.switchToSSG": {
+      "en": "Set Spawn mod detected, switched to SSG mode.",
+      "zh": "检测到Set Spawn模组，已切换到固定种子模式。"
+    },
+    "main.mode.switchToRandom": {
+      "en": "Set Spawn mod not detected, switched back to Random Seed mode.",
+      "zh": "未检测到Set Spawn模组，已切换到随机种子模式。"
+    },
+    "main.modEntryFormat": {
+      "en": "{modName} ({modVersion})",
+      "zh": "{modName} ({modVersion})"
+    },
+    "menu.info": {
+      "en": "Info",
+      "zh": "信息"
+    },
+    "menu.github": {
+      "en": "GitHub of original developer...",
+      "zh": "原作者GitHub..."
+    },
+    "menu.support": {
+      "en": "Support original developer",
+      "zh": "赞助原作者"
+    },
+    "menu.changelog": {
+      "en": "Changelog",
+      "zh": "改版更新日志"
+    },
+    "menu.checkForUpdates": {
+      "en": "Check for updates",
+      "zh": "检查改版更新"
+    },
+    "menu.language": {
+      "en": "Language",
+      "zh": "语言"
+    },
+    "menu.language.english": {
+      "en": "English",
+      "zh": "English"
+    },
+    "menu.language.chinese": {
+      "en": "中文",
+      "zh": "中文"
+    },
+    "fileChooser.title": {
+      "en": "Select Instance Paths",
+      "zh": "选择实例路径"
+    },
+    "fileChooser.approve": {
+      "en": "Select",
+      "zh": "选择"
+    },
+    "status.loadingModList": {
+      "en": "Loading mod list…",
+      "zh": "正在加载模组列表……"
+    },
+    "status.loadingAvailableVersions": {
+      "en": "Loading available versions info…",
+      "zh": "正在加载可用版本信息……"
+    },
+    "status.loadingModResource": {
+      "en": "Loading mod's resource…",
+      "zh": "正在加载模组……"
+    },
+    "status.gettingInstalledMods": {
+      "en": "Getting installed mods info…",
+      "zh": "正在获取已安装模组信息……"
+    },
+    "status.downloadingFile": {
+      "en": "Downloading file…",
+      "zh": "正在下载文件……"
+    },
+    "dialog.error.selectedItemNull": {
+      "en": "Error: selected item is null",
+      "zh": "错误：未选择任何项目"
+    },
+    "dialog.wrongInstance.message": {
+      "en": "You have selected a directory but not a Minecraft instance directory.\nAre you sure you want to download in this directory?",
+      "zh": "你选择的目录不是Minecraft实例目录。\n确定要下载到这个目录吗？"
+    },
+    "dialog.wrongInstance.title": {
+      "en": "Wrong instance directory",
+      "zh": "实例目录错误"
+    },
+    "dialog.downloadFailed.message": {
+      "en": "Failed to download {modNames}.",
+      "zh": "下载 {modNames} 失败。"
+    },
+    "dialog.downloadFailed.title": {
+      "en": "Please try again",
+      "zh": "请重试"
+    },
+    "dialog.downloadSuccess.message": {
+      "en": "All selected mods have been downloaded!",
+      "zh": "所有选中的模组已下载完成！"
+    },
+    "dialog.accessibility.message": {
+      "en": "These mods have consequences to legality and possibility of rejection if used improperly, please make yourself familiar with the rules about each one if you choose to use them.",
+      "zh": "这些模组可能影响成绩的合法性，使用不当还可能导致成绩无法过审。如果你选择使用，请先熟悉每个模组的规则。"
+    },
+    "dialog.accessibility.title": {
+      "en": "THIS OPTION IS NOT FOR ALL!",
+      "zh": "此选项并不适合所有人！"
+    },
+    "dialog.updateSuccess.message": {
+      "en": "Known mods have been updated!",
+      "zh": "已知模组已更新完成！"
+    },
+    "dialog.updateFailed.message": {
+      "en": "Failed to update mods: {error}",
+      "zh": "更新模组失败：{error}"
+    },
+    "dialog.updateFailed.summary": {
+      "en": "{count} mod(s) failed to update:\n\n",
+      "zh": "{count} 个模组更新失败：\n\n"
+    },
+    "dialog.updateFailed.reason": {
+      "en": "  Reason: {reason}\n\n",
+      "zh": "  原因：{reason}\n\n"
+    },
+    "dialog.updateFailed.title": {
+      "en": "Update failed",
+      "zh": "更新失败"
+    },
+    "dialog.updateFailed.removeOldFile": {
+      "en": "could not remove old file ({error})",
+      "zh": "无法删除旧文件（{error}）"
+    },
+    "dialog.updateFailed.writeFailed": {
+      "en": "write failed: {error}",
+      "zh": "写入失败：{error}"
+    },
+    "dialog.ssrng.confirm": {
+      "en": "ServerSideRNG has been detected in your mod folder. As the mod is now illegal, would you like it to be deleted?",
+      "zh": "在模组文件夹中检测到ServerSideRNG。该模组目前已不过审，是否要删除它？"
+    },
+    "dialog.startupError.title": {
+      "en": "Error exception!",
+      "zh": "发生错误！"
+    },
+    "dialog.startupError.copyLogs": {
+      "en": "Copy to clipboard a logs",
+      "zh": "复制日志到剪贴板"
+    },
+    "updateChecker.unreachable.message": {
+      "en": "Unable to check for ModCheck updates.\nThe update feed may be unreachable from this network.",
+      "zh": "无法检查ModCheck更新。\n当前网络可能无法访问更新源。"
+    },
+    "updateChecker.found.message": {
+      "en": "Found new ModCheck update!\n\nCurrent Version : {currentVersion}\nUpdated Version : {latestVersion}",
+      "zh": "发现新的ModCheck更新！\n\n当前版本：{currentVersion}\n最新版本：{latestVersion}"
+    },
+    "updateChecker.found.title": {
+      "en": "Update Checker",
+      "zh": "检查更新"
+    },
+    "updateChecker.latest.message": {
+      "en": "You are using the latest version!",
+      "zh": "你正在使用最新版本！"
+    },
+    "warning.loader.heading": {
+      "en": "Mod loader warning",
+      "zh": "模组加载器警告"
+    },
+    "warning.loader.switchToFabric": {
+      "en": "{instance} (Minecraft {version}): {loader} is installed, not Fabric. Change it to Fabric in your launcher's instance settings.",
+      "zh": "{instance}（Minecraft {version}）：已安装 {loader}，不是Fabric。请在启动器的实例设置中将其更换为Fabric。"
+    },
+    "warning.loader.installFabric": {
+      "en": "{instance} (Minecraft {version}): no mod loader. Install Fabric in your launcher's instance settings.",
+      "zh": "{instance}（Minecraft {version}）：未安装模组加载器。请在启动器的实例设置中安装Fabric。"
+    },
+    "warning.loader.legacyFabric.withLoader": {
+      "en": "{instance} (Minecraft {version}): uses {loader}. Download a Legacy Fabric instance for Prism/MultiMC from https://legacyfabric.net/.",
+      "zh": "{instance}（Minecraft {version}）：已安装 {loader}。请从 https://legacyfabric.net/ 下载适用于Prism/MultiMC的Legacy Fabric实例。"
+    },
+    "warning.loader.legacyFabric.noLoader": {
+      "en": "{instance} (Minecraft {version}): has no mod loader. Download a Legacy Fabric instance for Prism/MultiMC from https://legacyfabric.net/.",
+      "zh": "{instance}（Minecraft {version}）：未安装模组加载器。请从 https://legacyfabric.net/ 下载适用于Prism/MultiMC的Legacy Fabric实例。"
+    },
+    "warning.loader.anotherLoader": {
+      "en": "Another loader",
+      "zh": "其他加载器"
+    },
+    "warning.loader.anotherModLoader": {
+      "en": "another mod loader",
+      "zh": "其他模组加载器"
+    },
+    "warning.optifine.heading": {
+      "en": "OptiFine warning",
+      "zh": "OptiFine警告"
+    },
+    "warning.optifine.followRules": {
+      "en": "Please follow the speedrun.com rules.",
+      "zh": "请遵守 speedrun.com 的规则。"
+    },
+    "warning.optifine.ruleDetail": {
+      "en": "If you are playing oneshot in 1.12 SSG, OptiFine is banned!",
+      "zh": "如果你玩1.12 SSG的一箭秒龙策略，则OptiFine不过审！"
+    },
+    "warning.fabricApi.heading": {
+      "en": "Fabric API found",
+      "zh": "检测到Fabric API"
+    },
+    "warning.fabricApi.detected": {
+      "en": "{instance}: Fabric API detected.",
+      "zh": "{instance}：检测到Fabric API。"
+    },
+    "warning.fabricApi.instruction": {
+      "en": "Please delete it with the Delete Fabric API button.",
+      "zh": "请使用“删除Fabric API”按钮将其删除。"
+    },
+    "warning.fabricApi.deleteButton": {
+      "en": "Delete Fabric API",
+      "zh": "删除Fabric API"
+    },
+    "warning.fabricApi.deleteButtonWithCount": {
+      "en": "Delete Fabric API ({count})",
+      "zh": "删除Fabric API（{count}）"
+    },
+    "warning.fabricApi.deleteConfirm": {
+      "en": "Delete these Fabric API jar file(s)?\n\n{list}",
+      "zh": "确定删除这些Fabric API的jar文件吗？\n\n{list}"
+    },
+    "warning.fabricApi.deleteFailedTitle": {
+      "en": "Failed to delete Fabric API",
+      "zh": "删除Fabric API失败"
+    },
+    "error.http": {
+      "en": "HTTP {code}",
+      "zh": "HTTP {code}"
+    },
+    "error.giteeRateLimit": {
+      "en": "HTTP {code} (Gitee API rate limit or access denied)",
+      "zh": "HTTP {code}（Gitee API 配额受限或访问被拒绝）"
+    },
+    "error.emptyResponse": {
+      "en": "Empty response from {url}",
+      "zh": "来自 {url} 的空响应"
+    },
+    "error.download.unavailable": {
+      "en": "Unable to download from any configured source",
+      "zh": "无法从任何已配置的下载源下载"
+    },
+    "error.download.unavailableDetail": {
+      "en": "Unable to download from any configured source: {detail}",
+      "zh": "无法从任何已配置的下载源下载：{detail}"
+    },
+    "error.gitee.invalidResponse": {
+      "en": "Invalid Gitee contents API response",
+      "zh": "Gitee contents API响应无效"
+    },
+    "error.gitee.unexpectedEncoding": {
+      "en": "Unexpected Gitee contents API encoding: {encoding}",
+      "zh": "Gitee contents API返回了意外编码：{encoding}"
+    },
+    "error.gitee.missingContent": {
+      "en": "Gitee contents API response did not include file content",
+      "zh": "Gitee contents API响应中未包含文件内容"
+    },
+    "error.gitee.emptyContent": {
+      "en": "Gitee contents API returned empty file content",
+      "zh": "Gitee contents API返回了空文件内容"
+    },
+    "error.gitee.invalidBase64": {
+      "en": "Invalid base64 in Gitee contents API response",
+      "zh": "Gitee contents API响应中的base64数据无效"
+    },
+    "error.gitee.sizeMismatch": {
+      "en": "Gitee contents API size mismatch: expected {expected}, got {actual}",
+      "zh": "Gitee contents API文件大小不匹配：预期 {expected}，实际 {actual}"
+    },
+    "dialog.chunkcacher.confirm": {
+      "en": "Chunkcacher has been detected in your mod folder. As the mod is now illegal, would you like it to be deleted?",
+      "zh": "在模组文件夹中检测到Chunkcacher。该模组目前已不过审，是否要删除它？"
+    }
+  },
+  "mods": {
+    "anchiale": {
+      "en": "Adds a faster way to exit worlds in 1.8. Use the Quit to Title button to exit the current world without waiting for the server tasks queue to complete.",
+      "zh": "为1.8增加更快的退出世界方式。使用“退出到标题画面”按钮即可退出当前世界，无需等待服务器任务队列执行完毕。"
+    },
+    "antigone": {
+      "en": "Fixes a rare server deadlock in Minecraft 1.16.1",
+      "zh": "修复1.16.1中一种罕见的服务端死锁问题。"
+    },
+    "antiresourcereload": {
+      "en": "Disables the monitored reload upon world creation.",
+      "zh": "在创建世界时禁用受监控的资源重载。"
+    },
+    "atum": {
+      "en": "Mod to automatically reset RSG and SSG",
+      "zh": "用于自动重置。"
+    },
+    "biome_threadlocal_fix": {
+      "en": "Fix Minecraft Biome ThreadLocal Memory leak issue",
+      "zh": "修复Biome ThreadLocal内存泄漏问题。"
+    },
+    "boundlesswindow": {
+      "en": "Removes the titlebar on macOS, enabling the window height to be resized without bound.",
+      "zh": "移除macOS上的标题栏，使窗口高度可以不受限制地调整。"
+    },
+    "chunkcacher": {
+      "en": "A Minecraft Fabric mod that caches chunk information to speed up world generation.",
+      "zh": "缓存区块信息以加快世界生成。"
+    },
+    "chunkumulator": {
+      "en": "This mod accumulates a list of chunks it needs to send to each player and sends them in chunks of chunks!",
+      "zh": "把需要发送给每位玩家的区块累积成列表，再分批发送这些区块。用于加快进入服务器加载速度。"
+    },
+    "costar": {
+      "en": "piechart blockentity reflection fix for fabric 1.9-1.12 ",
+      "zh": "修复Fabric 1.9–1.12中饼图里方块实体名称的反射问题。"
+    },
+    "dynamicmenufps": {
+      "en": "Dynamically adjusts FPS on pause screen so minecraft doesn't hog resources in background.",
+      "zh": "在暂停界面动态调整 FPS，避免 Minecraft 在后台占用过多资源。"
+    },
+    "extra-options": {
+      "en": "Backports the 1.16.2+ options of reduced distortion effects and reduced fov effects, along with options fine-tuning what those sliders affect",
+      "zh": "将1.16.2+的“减少扭曲效果”和“减少视角场效果”选项移植到旧版本，并提供微调作用范围的选项。"
+    },
+    "fabricproxy-lite": {
+      "en": "Support forward player data from proxy",
+      "zh": "支持从代理转发玩家数据。用于多人游戏。"
+    },
+    "fast_reset": {
+      "en": "Skips saving worlds to reset faster.",
+      "zh": "通过跳过世界保存来加快重置速度。"
+    },
+    "forceport": {
+      "en": "Forces the port of open to lan to a set number and increases the player limit of open to lan to as large as it can be.",
+      "zh": "将“对局域网开放”使用的端口强制设为固定值，并将该功能的玩家上限提高到可达到的最大值。"
+    },
+    "glacier": {
+      "en": "Optimization mod with a main focus on improving world generation performance, plus other miscellaneous stuff.",
+      "zh": "以提升世界生成性能为主要目标，并包含其他杂项功能的优化模组。可提高Seedqueue的跑分数据。"
+    },
+    "hermes": {
+      "en": "Uninterpreted data output for external tools focused on the MCSR community.",
+      "zh": "为面向MCSR社区的外部工具（Jingle, Toolscreen等）提供原始数据输出。"
+    },
+    "hermes-core": {
+      "en": "Constants and instance info functionality for Hermes",
+      "zh": "包含Hermes的一部分基础功能。"
+    },
+    "krypton": {
+      "en": "A Fabric mod that optimizes the Minecraft networking stack and entity tracker.",
+      "zh": "优化Minecraft网络栈与实体追踪器。用于多人游戏。"
+    },
+    "lazydfu": {
+      "en": "Makes DataFixerUpper more lazy",
+      "zh": "延迟DataFixerUpper初始化。"
+    },
+    "lazystronghold": {
+      "en": "Speeds up stronghold generation through lazy evaluation of strongholds combined with multithreading",
+      "zh": "将要塞生成从主线程分离，加快其生成速度。"
+    },
+    "legacy-crash-fix": {
+      "en": "fixes assorted crashes in legacy versions of the game",
+      "zh": "修复旧版本游戏中的各种崩溃。"
+    },
+    "legacy-planifolia": {
+      "en": "Remove non-vanilla nonsense from OptiFine",
+      "zh": "移除OptiFine中非原版的多余功能。"
+    },
+    "lithium": {
+      "en": "Lithium is a free and open-source optimization mod for Minecraft which makes a wide range of performance improvements to the game.",
+      "zh": "免费开源的优化模组，可从多个方面改善游戏性能。"
+    },
+    "mcsrfairplay": {
+      "en": "Provides verification and anti-cheat functionality for MCSR.",
+      "zh": "为MCSR提供送审材料与反作弊功能。"
+    },
+    "no-paus": {
+      "en": "Backports pause on lost focus disabling functionality from 12w34a to earlier versions",
+      "zh": "将12w34a中的“失去焦点时暂停”开关移植到更早版本。"
+    },
+    "optifabric": {
+      "en": "OptiFabric is a mod that loads OptiFine into Fabric",
+      "zh": "将OptiFine加载到Fabric中。"
+    },
+    "optifabric-origins": {
+      "en": "Optifabric is a mod that loads optifine into fabric",
+      "zh": "将OptiFine加载到Fabric中。"
+    },
+    "optifine": {
+      "en": "OptiFine is a Minecraft optimization mod. It allows Minecraft to run faster and look better with full support for shaders, HD textures and many configuration options (most of which are illegal).",
+      "zh": "Minecraft优化模组，可让游戏运行更快、画面更好，并完整支持光影、高清材质以及大量配置选项（但这些选项大多不过审！）。"
+    },
+    "optifine-light": {
+      "en": "A version of OptiFine that makes significantly less invasive changes to the game.",
+      "zh": "对游戏改动明显更小的OptiFine版本。"
+    },
+    "phosphor": {
+      "en": "No-compromises lighting engine optimization mod",
+      "zh": "光照引擎优化模组。"
+    },
+    "planifolia": {
+      "en": "Vanilla VideoOptionsScreen for Sodium and gamma 5 for 1.19+",
+      "zh": "为Sodium提供原版视频设置界面，并在1.19+中将gamma值上限改为5。"
+    },
+    "retino": {
+      "en": "Makes Minecraft render at half-resolution on Retina displays for improved performance.",
+      "zh": "让Minecraft在Retina显示屏上以半分辨率渲染，以提升性能。"
+    },
+    "seedqueue": {
+      "en": "Generates worlds in the background for faster resetting.",
+      "zh": "在后台生成世界，以加快重置速度（多开模组）。"
+    },
+    "setspawnmod": {
+      "en": "Sets the player's spawnpoint in SSG to specified coordinates.",
+      "zh": "在SSG中将玩家出生点设置为指定坐标。"
+    },
+    "sleepbackground": {
+      "en": "My instances are looks want to sleep",
+      "zh": "让游戏实例在后台时限制到1fps，降低资源占用。"
+    },
+    "sodium": {
+      "en": "Sodium is a powerful rendering engine for Minecraft which greatly improves frame rates and micro-stutter, while fixing many graphical issues",
+      "zh": "强大的Minecraft渲染引擎，可显著提升帧率、减少微卡顿，并修复许多图形问题。"
+    },
+    "sodiummac": {
+      "en": "Sodium is a free and open-source optimization mod for Minecraft which improves frame rates and reduces lag spikes. \nThis is an unofficial backport of JellySquid's original mod.",
+      "zh": "强大的Minecraft渲染引擎，可显著提升帧率、减少微卡顿，并修复许多图形问题。该版本是Sodium的非官方移植版，原作者JellySquid。"
+    },
+    "speedrunapi": {
+      "en": "API for MCSR mods, providing a Config API, selected Fabric API modules and MixinExtras.",
+      "zh": "面向MCSR模组的API，提供Config API、部分Fabric API模块以及MixinExtras。"
+    },
+    "speedrunigt": {
+      "en": "Displays the timer with RTA, IGT in Minecraft",
+      "zh": "显示RTA、IGT计时器。"
+    },
+    "standardsettings": {
+      "en": "Resets settings to a configured default at the start of a run.",
+      "zh": "在速通开始时将设置重置为配置好的默认值。"
+    },
+    "starlight": {
+      "en": "Rewrites the light engine to fix lighting performance and lighting errors",
+      "zh": "重写光照引擎，以修复光照性能和光照错误。"
+    },
+    "state-output": {
+      "en": "World Preview state file functionality but without World Preview",
+      "zh": "提供WorldPreview状态功能，但无需安装WorldPreview。"
+    },
+    "stats-per-world": {
+      "en": "Separation of achievements and statistics per world in Minecraft Pre-1.7",
+      "zh": "在1.7及以下版本中按世界分别存储成就和统计数据。"
+    },
+    "tabfocus": {
+      "en": "Implement button focus by press tab feature in pre-1.9",
+      "zh": "在1.9及以下版本中实现按Tab键切换按钮焦点。"
+    },
+    "voyager": {
+      "en": "Take a voyage into modern java versions. (Fixes (MC-149777), a rare ConcurrentModificationException in StructureManager, when using a Java Runtime Environment of 11 or above)",
+      "zh": "带你踏上现代Java版本之旅。（修复MC-149777：Java 11及以上的StructureManager抛出罕见的ConcurrentModificationException。）"
+    },
+    "worldpreview": {
+      "en": "Shows a preview of the world while it is generating.",
+      "zh": "在世界生成时显示世界预览。"
+    },
+    "z-buffer-fog": {
+      "en": "Legacy Fabric mod that make terrain fog rendering to planar",
+      "zh": "将地形雾渲染改为平面方式。"
+    }
+  },
+  "system": {
+    "OptionPane.okButtonText": {
+      "en": "OK",
+      "zh": "确定"
+    },
+    "OptionPane.cancelButtonText": {
+      "en": "Cancel",
+      "zh": "取消"
+    },
+    "OptionPane.yesButtonText": {
+      "en": "Yes",
+      "zh": "是(Y)"
+    },
+    "OptionPane.noButtonText": {
+      "en": "No",
+      "zh": "否(N)"
+    },
+    "OptionPane.titleText": {
+      "en": "Select an Option",
+      "zh": "选择一个选项"
+    },
+    "OptionPane.messageDialogTitle": {
+      "en": "Message",
+      "zh": "消息"
+    },
+    "FileChooser.lookInLabelText": {
+      "en": "Look In:",
+      "zh": "查找(I):"
+    },
+    "FileChooser.fileNameLabelText": {
+      "en": "File Name:",
+      "zh": "文件名(N):"
+    },
+    "FileChooser.filesOfTypeLabelText": {
+      "en": "Files of Type:",
+      "zh": "文件类型(T):"
+    },
+    "FileChooser.acceptAllFileFilterText": {
+      "en": "All Files",
+      "zh": "所有文件"
+    },
+    "FileChooser.fileNameHeaderText": {
+      "en": "Name",
+      "zh": "名称"
+    },
+    "FileChooser.fileSizeHeaderText": {
+      "en": "Size",
+      "zh": "大小"
+    },
+    "FileChooser.fileTypeHeaderText": {
+      "en": "Type",
+      "zh": "类型"
+    },
+    "FileChooser.fileDateHeaderText": {
+      "en": "Modified",
+      "zh": "修改日期"
+    },
+    "FileChooser.directoryDescriptionText": {
+      "en": "Directory",
+      "zh": "目录"
+    },
+    "FileChooser.fileDescriptionText": {
+      "en": "Generic File",
+      "zh": "通用文件"
+    },
+    "FileChooser.newFolderActionLabelText": {
+      "en": "New Folder",
+      "zh": "新建文件夹"
+    },
+    "FileChooser.newFolderErrorText": {
+      "en": "Error creating new folder",
+      "zh": "创建新的文件夹时出错"
+    },
+    "FileChooser.newFolderErrorSeparator": {
+      "en": ":",
+      "zh": ":"
+    },
+    "FileChooser.openButtonText": {
+      "en": "Open",
+      "zh": "打开"
+    },
+    "FileChooser.openDialogTitleText": {
+      "en": "Open",
+      "zh": "打开"
+    },
+    "FileChooser.cancelButtonText": {
+      "en": "Cancel",
+      "zh": "取消"
+    },
+    "FileChooser.upFolderToolTipText": {
+      "en": "Up One Level",
+      "zh": "向上一级"
+    },
+    "FileChooser.homeFolderToolTipText": {
+      "en": "Home",
+      "zh": "主目录"
+    },
+    "FileChooser.newFolderToolTipText": {
+      "en": "Create New Folder",
+      "zh": "创建新文件夹"
+    },
+    "FileChooser.listViewButtonToolTipText": {
+      "en": "List",
+      "zh": "列表"
+    },
+    "FileChooser.detailsViewButtonToolTipText": {
+      "en": "Details",
+      "zh": "详细信息"
+    },
+    "FileChooser.openButtonToolTipText": {
+      "en": "Open selected file",
+      "zh": "打开所选文件"
+    },
+    "FileChooser.viewMenuLabelText": {
+      "en": "View",
+      "zh": "视图"
+    },
+    "FileChooser.directoryOpenButtonText": {
+      "en": "Open",
+      "zh": "打开"
+    },
+    "FileChooser.saveButtonText": {
+      "en": "Save",
+      "zh": "保存"
+    },
+    "FileChooser.helpButtonText": {
+      "en": "Help",
+      "zh": "帮助(H)"
+    }
+  }
+}
