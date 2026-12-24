@@ -46,7 +46,7 @@ java -jar modcheck-3.2.0-modded.jar --path "C:\path\to\instance-or-mods" --versi
 - `--version <version>`：指定 Minecraft 版本；不填时从实例（Prism/MultiMC 信息或原版启动器文件）检测，检测不到就用 `1.16.1`。
 - `--category <rsg|ssg>`：指定速通类型；不填时会根据 `INST_NAME` 或已安装的 SSG-only 模组自动判断。
 - `--accessibility`：把无障碍模组也算进来。
-- `--ranked`：在 Minecraft 1.16.1 下同步 MCSR Ranked。ranked 文件只通过镜像下载；没有可用镜像或下载失败时，不会改动已安装的 ranked jar。
+- `--ranked`：在 Minecraft 1.16.1 下同步 MCSR Ranked；下载时使用和其他 Modrinth 模组相同的线路顺序。所有来源都失败时，不会改动已安装的 ranked jar。
 - `debug`：只打印解析出的选项并退出，不改动文件。
 
 从 Prism Launcher 或 MultiMC 启动时，启动器会设置 `INST_DIR` 和 `INST_NAME`。这时前置命令可以直接写：

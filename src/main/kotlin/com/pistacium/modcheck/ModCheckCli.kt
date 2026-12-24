@@ -502,12 +502,6 @@ object ModCheckCli {
             return
         }
 
-        val mirrorUrls = SourceUrls.mirrorDownloadCandidates(release.url)
-        if (mirrorUrls.isEmpty()) {
-            println(Localization.text("cli.ranked.noMirror"))
-            return
-        }
-
         println(
             Localization.format(
                 "main.status.downloadingMod",
@@ -515,7 +509,8 @@ object ModCheckCli {
             )
         )
         val bytes = try {
-            Downloader.fetchBytes(mirrorUrls)
+            val preferredUrl = SourceUrls.preferredDownloadUrl(release.url)
+            Downloader.fetchBytes(SourceUrls.downloadUrlCandidates(preferredUrl))
         } catch (e: Exception) {
             println(
                 Localization.format(

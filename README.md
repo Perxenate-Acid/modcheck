@@ -46,7 +46,7 @@ java -jar modcheck-3.2.0-modded.jar --path "C:\path\to\instance-or-mods" --versi
 - `--version <version>` sets the Minecraft version. If omitted, ModCheck reads it from the instance (Prism/MultiMC metadata or vanilla launcher files) and falls back to `1.16.1`.
 - `--category <rsg|ssg>` sets the run type. If omitted, ModCheck detects it from `INST_NAME` or an installed SSG-only mod.
 - `--accessibility` includes accessibility mods.
-- `--ranked` syncs MCSR Ranked for Minecraft 1.16.1. Ranked files are only fetched through a mirror; when no mirror route exists or the download fails, the installed ranked jar is left unchanged.
+- `--ranked` syncs MCSR Ranked for Minecraft 1.16.1 using the same Modrinth download path as other Modrinth mods. If every source fails, the installed ranked jar is left unchanged.
 - `debug` prints the resolved options and exits without changing files.
 
 Prism Launcher and MultiMC set `INST_DIR` and `INST_NAME` for a pre-launch command. With those variables, the command can be simply:

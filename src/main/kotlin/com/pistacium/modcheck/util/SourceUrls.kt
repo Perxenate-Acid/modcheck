@@ -141,27 +141,6 @@ object SourceUrls {
     }
 
     /**
-     * Mirror-only candidates for one file. Returns an empty list when the URL
-     * has no known mirror route; callers must leave that file alone in that case.
-     */
-    fun mirrorDownloadCandidates(url: String): List<String> {
-        val encoded = encodeUrl(url)
-        val host = try {
-            URI.create(encoded).host?.lowercase(Locale.ROOT)
-        } catch (_: Exception) {
-            null
-        }
-        val modrinthHosts = listOf(MODRINTH_CDN, MODRINTH_PRIMARY, MODRINTH_CN_FALLBACK)
-        if (host in modrinthHosts) {
-            val suffix = encoded.removePrefix("https://$host/")
-            return listOf("https://$MODRINTH_MIRROR/$suffix")
-        }
-        val mirrored = rewriteDownloadUrl(encoded)
-        if (mirrored == encoded) return emptyList()
-        return listOfNotNull(mirrored, giteeContentsApiUrl(mirrored))
-    }
-
-    /**
      * Convert a Gitee raw URL into the same file via the Gitee contents API.
      *
      * Example:
