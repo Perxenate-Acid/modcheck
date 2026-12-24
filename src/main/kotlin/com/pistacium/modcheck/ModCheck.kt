@@ -28,6 +28,7 @@ object ModCheck {
     val applicationVersion: String = ModCheck.javaClass.`package`.implementationVersion ?: "unknown"
 
     const val GITHUB_REPO = "Perxenate-Acid/modcheck"
+    const val GITEE_REPO = "Perxenate_Acid/modcheck-modded"
     const val ORIGINAL_GITHUB_REPO = "tildejustin/modcheck"
 
     @JvmStatic
@@ -59,7 +60,7 @@ object ModCheck {
                 ).mods.map { mod ->
                     mod.copy(
                         versions = mod.versions.map { version ->
-                            version.copy(url = SourceUrls.rewriteDownloadUrl(version.url))
+                            version.copy(url = SourceUrls.preferredDownloadUrl(version.url))
                         }
                     )
                 }

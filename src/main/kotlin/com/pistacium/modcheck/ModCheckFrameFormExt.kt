@@ -918,7 +918,9 @@ class ModCheckFrameFormExt : ModCheckFrameForm() {
             val checkChangeLogSource = JMenuItem(Localization.text("menu.changelog"))
             checkChangeLogSource.addActionListener {
                 try {
-                    Desktop.getDesktop().browse(URI("https://github.com/${ModCheck.GITHUB_REPO}/releases/tag/" + ModCheck.applicationVersion))
+                    Desktop.getDesktop().browse(
+                        URI(currentUpdateChannel().releaseUrl(ModCheck.applicationVersion))
+                    )
                 } catch (_: Exception) {
                 }
             }

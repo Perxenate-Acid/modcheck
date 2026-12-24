@@ -19,6 +19,9 @@ object SystemProxy {
 
     val info: Info? by lazy { detect() }
 
+    val hasProxy: Boolean get() = info != null
+    val isDirectConnection: Boolean get() = info == null
+
     private fun detect(): Info? {
         for (name in listOf("HTTPS_PROXY", "https_proxy", "ALL_PROXY", "all_proxy", "HTTP_PROXY", "http_proxy")) {
             System.getenv(name)?.let { parseProxyValue(it) }?.let { return it }

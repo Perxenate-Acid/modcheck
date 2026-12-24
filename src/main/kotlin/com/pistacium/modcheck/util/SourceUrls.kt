@@ -9,6 +9,8 @@ import java.util.Locale
  *
  * GitHub-hosted mod downloads are redirected to the public Gitee mirrors, and
  * Modrinth's CDN is accessed through a stable global domain with fallbacks.
+ * When a system proxy is detected, the original GitHub/Modrinth URL is tried
+ * first and the mirrors are only fallbacks.
  */
 object SourceUrls {
     const val GITEE_OWNER = "Perxenate_Acid"
@@ -66,10 +68,52 @@ object SourceUrls {
         return encodeUrl(rewritten)
     }
 
+    /** Initial URL stored in the mod list for a detected network route. */
+    fun preferredDownloadUrl(
+        url: String,
+        preferOriginal: Boolean = SystemProxy.hasProxy
+    ): String = if (preferOriginal) encodeUrl(url) else rewriteDownloadUrl(url)
+
     /** Candidate URLs for one download, ordered from preferred to fallback. */
-    fun downloadUrlCandidates(url: String): List<String> {
-        val primary = rewriteDownloadUrl(url)
+    fun downloadUrlCandidates(
+        url: String,
+        preferOriginal: Boolean = SystemProxy.hasProxy
+    ): List<String> {
         val candidates = LinkedHashSet<String>()
+
+        if (preferOriginal) {
+            val original = encodeUrl(url)
+            candidates.add(original)
+
+            val mirrored = rewriteDownloadUrl(url)
+            candidates.add(mirrored)
+
+            // With a proxy, official Modrinth hosts come before the mirror.
+            val host = try {
+                URI.create(original).host?.lowercase(Locale.ROOT)
+            } catch (_: Exception) {
+                null
+            }
+            val modrinthHosts = listOf(
+                MODRINTH_CDN,
+                MODRINTH_PRIMARY,
+                MODRINTH_CN_FALLBACK,
+                MODRINTH_MIRROR
+            )
+            if (host in modrinthHosts) {
+                val suffix = original.removePrefix("https://$host/")
+                for (fallbackHost in modrinthHosts) {
+                    if (fallbackHost != host) {
+                        candidates.add("https://$fallbackHost/$suffix")
+                    }
+                }
+            }
+
+            giteeContentsApiUrl(mirrored)?.let { candidates.add(it) }
+            return candidates.toList()
+        }
+
+        val primary = rewriteDownloadUrl(url)
         candidates.add(primary)
 
         // Prefer the global CDN, then the China-friendly mirror, and finally

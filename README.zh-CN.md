@@ -23,6 +23,7 @@ java -jar modcheck-3.2.0-modded.jar
 - `legal-mods`、`mc_af-legal-mods` 的下载链接会改走对应的 Gitee 镜像；Modrinth 下载依次尝试全球 CDN、`mod.mcimirror.top` 和普通 CDN。
 - Gitee raw 下载失败时，会通过 contents API 取同一个文件。匿名 API 有频率限制，设置 `GITEE_TOKEN` 或 `GITEE_ACCESS_TOKEN` 可使用个人令牌。
 - 下载有超时和重试。系统配置了代理时先走代理，再尝试直连；`raw.giteeusercontent.com` 用 AliDNS 的 HTTPS DNS 解析，其他域名在系统 DNS 失败时才回退到它。
+- 检测到系统代理时，下载模组会先试 GitHub 或 Modrinth 的原始地址，镜像只作为备用；没有代理时仍优先走镜像。
 - 窗口顶部会显示一条提示：镜像和官方源可能有约一天的延迟。
 
 ### 实例与模组检查
@@ -42,7 +43,7 @@ java -jar modcheck-3.2.0-modded.jar
 
 ### 更新与更新日志
 
-- 版本号改为 `3.2.0-modded`。`改版更新日志` 指向本 fork 上同版本的发布页，更新检查读取本 fork 的 GitHub Releases。
+- 版本号改为 `3.2.0-modded`。直连时，更新检查读取 Gitee 的发布；检测到系统代理时，改为读取 GitHub 的发布。`改版更新日志` 也打开同一来源上对应版本的发布页。
 - `改版更新日志`、`检查改版更新` 菜单项和启动时的自动检查已暂时关闭。把 `FeatureFlags.UPDATE_FEATURES_ENABLED` 改成 `true` 就能恢复；更新相关代码仍在。
 - 这个版本的全部改动见 [CHANGELOG.md](CHANGELOG.md)。
 

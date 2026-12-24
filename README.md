@@ -23,6 +23,7 @@ Java 8 or newer is required. The jar attached to the release is ready to run. Th
 - GitHub downloads from `legal-mods` and `mc_af-legal-mods` go through their Gitee mirrors. Modrinth downloads try the global CDN, `mod.mcimirror.top`, and the regular CDN in that order.
 - If a Gitee raw download fails, ModCheck tries the contents API for the same file. Anonymous API access is rate-limited; set `GITEE_TOKEN` or `GITEE_ACCESS_TOKEN` to use a personal token.
 - Downloads have timeouts and retries. ModCheck uses a configured system proxy first and then tries a direct connection. It resolves `raw.giteeusercontent.com` through AliDNS over HTTPS; other hosts fall back to that resolver when system DNS fails.
+- When a system proxy is detected, mod downloads try the original GitHub or Modrinth URL first and use the mirrors only as fallbacks. Without a proxy, the mirrors stay first.
 - A notice at the top of the window says that mirrors can lag the official sources by about one day.
 
 ### Instances and mod checks
@@ -42,7 +43,7 @@ Java 8 or newer is required. The jar attached to the release is ready to run. Th
 
 ### Updates and changelog
 
-- The version is now `3.2.0-modded`. The Changelog link opens the release with the same version on this fork, and the update check reads this fork's GitHub releases.
+- The version is now `3.2.0-modded`. Update checks use the Gitee release on direct connections and the GitHub release when a system proxy is detected. The Changelog link opens the matching release on the same source.
 - The `Changelog` and `Check for updates` menu items and the automatic update check at startup are temporarily disabled. Set `FeatureFlags.UPDATE_FEATURES_ENABLED` to `true` to bring them back. No update code was removed.
 - The full change list for this release is in [CHANGELOG.md](CHANGELOG.md).
 

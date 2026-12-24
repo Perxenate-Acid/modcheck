@@ -61,13 +61,13 @@ object ModCheckUtils {
         return "unknown"
     }
 
-    fun latestVersion(): String? {
-        // Release information comes from this fork's GitHub releases. Failures
-        // must be non-fatal: in restricted networks the GUI should keep working
-        // without updates.
-        val response = Downloader.fetchTextQuick(
-            "https://api.github.com/repos/${ModCheck.GITHUB_REPO}/releases/latest"
-        ) ?: return null
+    fun latestVersion(): String? = latestVersion(currentUpdateChannel())
+
+    fun latestVersion(channel: UpdateChannel): String? {
+        // Release information comes from the channel for the current network
+        // route. Failures must be non-fatal: in restricted networks the GUI
+        // should keep working without updates.
+        val response = Downloader.fetchTextQuick(channel.latestApiUrl) ?: return null
         return try {
             val jsonObject = json.parseToJsonElement(response).jsonObject
             jsonObject["tag_name"]?.jsonPrimitive?.content
@@ -97,9 +97,10 @@ object ModCheckUtils {
 
     fun checkForUpdates(verbose: Boolean) {
         // Never block the download executor or the Swing event thread on the
-        // GitHub release feed (which may be unreachable in restricted networks).
+        // release feed (which may be unreachable in restricted networks).
         val worker = Thread {
-            val latestVersion = latestVersion()
+            val channel = currentUpdateChannel()
+            val latestVersion = latestVersion(channel)
             SwingUtilities.invokeLater {
                 if (latestVersion == null) {
                     if (verbose) {
@@ -131,7 +132,7 @@ object ModCheckUtils {
                         Localization.text("common.download")
                     )
                     if (result == 0) {
-                        Desktop.getDesktop().browse(URI.create("https://github.com/${ModCheck.GITHUB_REPO}/releases/latest"))
+                        Desktop.getDesktop().browse(URI.create(channel.latestReleaseUrl(latestVersion)))
                     }
                 } else if (verbose) {
                     JOptionPane.showMessageDialog(
