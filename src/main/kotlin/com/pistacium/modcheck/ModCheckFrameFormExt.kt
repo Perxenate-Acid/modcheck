@@ -21,6 +21,13 @@ class ModCheckFrameFormExt : ModCheckFrameForm() {
     private var warningPanel: JPanel? = null
     private var warningLabel: JLabel? = null
     private var deleteFabricApiButton: JButton? = null
+    private var rankedPanel: JPanel? = null
+    private var rankedUpdateButton: JButton? = null
+    private var rankedProgressBar: JProgressBar? = null
+    private var rankedRemainingLabel: JLabel? = null
+    private var rankedUpdating = false
+    private var rankedTransferStartedNanos = 0L
+    private var rankedLastRemainingSeconds: Long? = null
     private var instanceReports: List<InstanceInspector.InstanceReport> = emptyList()
     private var minecraftVersionLabel: JLabel? = null
     private var runTypeLabel: JLabel? = null
@@ -34,6 +41,12 @@ class ModCheckFrameFormExt : ModCheckFrameForm() {
         val newVersion: Meta.ModVersion,
         val modFolder: Path,
         val modName: String
+    )
+
+    private data class RankedUpdateResult(
+        val updatedCount: Int = 0,
+        val upToDate: Boolean = false,
+        val errors: List<String> = emptyList()
     )
 
     init {
@@ -517,7 +530,36 @@ class ModCheckFrameFormExt : ModCheckFrameForm() {
             child to (constraints.clone() as GridConstraints)
         }
 
-        val expandedLayout = GridLayoutManager(5, 1, oldLayout.margin, oldLayout.hGap, oldLayout.vGap)
+        rankedUpdateButton = JButton(Localization.text("main.ranked.updateButton")).apply {
+            font = Font("SansSerif", Font.PLAIN, 14)
+            alignmentX = Component.CENTER_ALIGNMENT
+            isVisible = false
+            addActionListener { updateRankedMods() }
+        }
+        rankedProgressBar = JProgressBar(0, 100).apply {
+            font = Font("SansSerif", Font.PLAIN, 13)
+            isStringPainted = true
+            isVisible = false
+            alignmentX = Component.CENTER_ALIGNMENT
+            maximumSize = Dimension(Int.MAX_VALUE, 26)
+        }
+        rankedRemainingLabel = JLabel().apply {
+            font = Font("SansSerif", Font.PLAIN, 13)
+            alignmentX = Component.CENTER_ALIGNMENT
+            isVisible = false
+        }
+        rankedPanel = JPanel().apply {
+            layout = BoxLayout(this, BoxLayout.Y_AXIS)
+            border = EmptyBorder(4, 4, 2, 4)
+            alignmentX = Component.LEFT_ALIGNMENT
+            isVisible = false
+            add(rankedUpdateButton)
+            add(Box.createVerticalStrut(4))
+            add(rankedProgressBar)
+            add(rankedRemainingLabel)
+        }
+
+        val expandedLayout = GridLayoutManager(6, 1, oldLayout.margin, oldLayout.hGap, oldLayout.vGap)
         topPanel.removeAll()
         topPanel.layout = expandedLayout
         for ((child, constraints) in oldChildren) {
@@ -539,6 +581,17 @@ class ModCheckFrameFormExt : ModCheckFrameForm() {
             warningPanel,
             GridConstraints(
                 4, 0, 1, 1,
+                GridConstraints.ANCHOR_CENTER,
+                GridConstraints.FILL_HORIZONTAL,
+                GridConstraints.SIZEPOLICY_CAN_SHRINK or GridConstraints.SIZEPOLICY_CAN_GROW,
+                GridConstraints.SIZEPOLICY_FIXED,
+                null, null, null, 0, false
+            )
+        )
+        topPanel.add(
+            rankedPanel,
+            GridConstraints(
+                5, 0, 1, 1,
                 GridConstraints.ANCHOR_CENTER,
                 GridConstraints.FILL_HORIZONTAL,
                 GridConstraints.SIZEPOLICY_CAN_SHRINK or GridConstraints.SIZEPOLICY_CAN_GROW,
@@ -606,6 +659,7 @@ class ModCheckFrameFormExt : ModCheckFrameForm() {
                 Localization.text("warning.fabricApi.deleteButton")
             }
         }
+        updateRankedControls(reports)
 
         warningPanel?.revalidate()
         warningPanel?.repaint()
@@ -613,6 +667,180 @@ class ModCheckFrameFormExt : ModCheckFrameForm() {
         mainPanel.repaint()
         revalidate()
         repaint()
+    }
+
+    private fun rankedFolders(reports: List<InstanceInspector.InstanceReport>): List<Path> =
+        reports.flatMap { it.rankedJars }.map { it.parent }.distinct()
+
+    private fun updateRankedControls(reports: List<InstanceInspector.InstanceReport>) {
+        val hasRanked = rankedFolders(reports).isNotEmpty()
+        rankedPanel?.isVisible = hasRanked || rankedUpdating
+        rankedUpdateButton?.let { button ->
+            button.isVisible = hasRanked
+            button.isEnabled = hasRanked && !rankedUpdating
+        }
+        if (!hasRanked && !rankedUpdating) {
+            rankedProgressBar?.let { bar ->
+                bar.isVisible = false
+                bar.value = 0
+                bar.string = ""
+            }
+            rankedRemainingLabel?.let { label ->
+                label.isVisible = false
+                label.text = ""
+            }
+            rankedLastRemainingSeconds = null
+        }
+        rankedPanel?.revalidate()
+        rankedPanel?.repaint()
+    }
+
+    private fun updateRankedMods() {
+        if (rankedUpdating) return
+        refreshWarningArea()
+        val folders = rankedFolders(instanceReports).toList()
+        if (folders.isEmpty()) return
+
+        rankedUpdating = true
+        rankedUpdateButton?.isEnabled = false
+        rankedLastRemainingSeconds = null
+        rankedTransferStartedNanos = System.nanoTime()
+        rankedProgressBar?.let { bar ->
+            bar.isVisible = true
+            bar.value = 0
+            bar.string = Localization.format("main.ranked.progress", "percent" to "0")
+            bar.toolTipText = null
+        }
+        rankedRemainingLabel?.let { label ->
+            label.isVisible = true
+            label.text = Localization.text("main.ranked.remainingCalculating")
+        }
+        rankedPanel?.revalidate()
+        rankedPanel?.repaint()
+
+        ModCheck.threadExecutor.submit {
+            val result = try {
+                performRankedUpdate(folders)
+            } catch (e: Throwable) {
+                RankedUpdateResult(errors = listOf(e.message ?: e.javaClass.simpleName))
+            }
+            SwingUtilities.invokeLater { finishRankedUpdate(result) }
+        }
+    }
+
+    private fun performRankedUpdate(folders: List<Path>): RankedUpdateResult {
+        val release = RankedUpdater.fetchRelease()
+        val installedFolders = folders.mapNotNull { folder ->
+            RankedUpdater.findInstalled(folder)?.let { folder to it }
+        }
+        val outdated = installedFolders.filter { it.second.mod.version != release.version }
+        if (outdated.isEmpty()) return RankedUpdateResult(upToDate = true)
+
+        val bytes = RankedUpdater.download(release) { downloaded, total ->
+            SwingUtilities.invokeLater { updateRankedProgress(downloaded, total) }
+        }
+        var updatedCount = 0
+        val errors = ArrayList<String>()
+        for ((folder, installed) in outdated) {
+            try {
+                val target = RankedUpdater.write(folder, release, bytes)
+                if (installed.jar != target) Files.deleteIfExists(installed.jar)
+                updatedCount++
+            } catch (e: Exception) {
+                errors.add("${folder.fileName}: ${e.message ?: e.javaClass.simpleName}")
+            }
+        }
+        return RankedUpdateResult(updatedCount = updatedCount, errors = errors)
+    }
+
+    private fun finishRankedUpdate(result: RankedUpdateResult) {
+        rankedUpdating = false
+        if (result.errors.isNotEmpty()) {
+            rankedProgressBar?.isVisible = false
+            rankedRemainingLabel?.isVisible = false
+            showScrollableError(
+                Localization.text("main.ranked.updateFailedTitle"),
+                result.errors.joinToString("\n")
+            )
+        } else if (result.updatedCount > 0) {
+            rankedProgressBar?.let { bar ->
+                bar.isVisible = true
+                bar.value = 100
+                bar.string = Localization.format("main.ranked.progress", "percent" to "100")
+            }
+            rankedLastRemainingSeconds = 0L
+            rankedRemainingLabel?.isVisible = true
+            updateRankedRemainingLabel()
+            JOptionPane.showMessageDialog(
+                this,
+                Localization.text("main.ranked.updateComplete"),
+                Localization.text("main.ranked.updateButton"),
+                JOptionPane.INFORMATION_MESSAGE
+            )
+        } else {
+            rankedProgressBar?.isVisible = false
+            rankedRemainingLabel?.isVisible = false
+            if (result.upToDate) {
+                JOptionPane.showMessageDialog(
+                    this,
+                    Localization.text("main.ranked.upToDate"),
+                    Localization.text("main.ranked.updateButton"),
+                    JOptionPane.INFORMATION_MESSAGE
+                )
+            }
+        }
+        refreshWarningArea()
+    }
+
+    private fun updateRankedProgress(downloadedBytes: Long, totalBytes: Long) {
+        if (totalBytes <= 0L) return
+        val percent = ((downloadedBytes.coerceAtLeast(0L) * 100L) / totalBytes).toInt().coerceIn(0, 100)
+        rankedProgressBar?.let { bar ->
+            bar.isVisible = true
+            bar.value = percent
+            bar.string = Localization.format("main.ranked.progress", "percent" to percent.toString())
+        }
+        val remainingSeconds = if (downloadedBytes <= 0L) {
+            null
+        } else {
+            val elapsedNanos = System.nanoTime() - rankedTransferStartedNanos
+            if (elapsedNanos <= 0L) {
+                null
+            } else {
+                val remainingNanos =
+                    ((totalBytes - downloadedBytes).coerceAtLeast(0L) * elapsedNanos) / downloadedBytes
+                (remainingNanos + 500_000_000L) / 1_000_000_000L
+            }
+        }
+        rankedLastRemainingSeconds = remainingSeconds
+        rankedRemainingLabel?.isVisible = true
+        updateRankedRemainingLabel()
+        rankedPanel?.revalidate()
+        rankedPanel?.repaint()
+    }
+
+    private fun updateRankedRemainingLabel() {
+        val remainingSeconds = rankedLastRemainingSeconds
+        rankedRemainingLabel?.text = if (remainingSeconds == null) {
+            Localization.text("main.ranked.remainingCalculating")
+        } else {
+            Localization.format(
+                "main.ranked.remaining",
+                "time" to formatDuration(remainingSeconds)
+            )
+        }
+    }
+
+    private fun formatDuration(seconds: Long): String {
+        val value = seconds.coerceAtLeast(0L)
+        val hours = value / 3600
+        val minutes = (value % 3600) / 60
+        val remainder = value % 60
+        return if (hours > 0) {
+            String.format(Locale.ROOT, "%d:%02d:%02d", hours, minutes, remainder)
+        } else {
+            String.format(Locale.ROOT, "%02d:%02d", minutes, remainder)
+        }
     }
 
     private fun optifineWarningLines(): List<String> {
@@ -822,6 +1050,18 @@ class ModCheckFrameFormExt : ModCheckFrameForm() {
         downloadButton.text = Localization.text("common.download")
         updateExistingModsButton.text = Localization.text("main.updateExistingMods")
         delayNoticeLabel?.text = Localization.text("notice.mirrorDelay")
+        rankedUpdateButton?.text = Localization.text("main.ranked.updateButton")
+        rankedProgressBar?.let { bar ->
+            if (bar.isVisible) {
+                bar.string = Localization.format(
+                    "main.ranked.progress",
+                    "percent" to bar.value.toString()
+                )
+            }
+        }
+        if (rankedRemainingLabel?.isVisible == true) {
+            updateRankedRemainingLabel()
+        }
 
         initMenuBar()
         updateSelectedInstanceLabel()

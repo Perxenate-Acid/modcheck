@@ -68,6 +68,12 @@ Without `--path`, `--instance`, or `INST_DIR`, the CLI cannot find the mods fold
 - When a system proxy is detected, mod downloads try the original GitHub or Modrinth URL first and use the mirrors only as fallbacks. Without a proxy, the mirrors stay first.
 - A notice at the top of the window says that mirrors can lag the official sources by about one day.
 
+### MCSR Ranked updates
+
+- When a selected instance contains the MCSR Ranked jar, the main window shows an `Update Ranked` button. Clicking it checks Modrinth for the latest ranked release, downloads it once, and updates the selected instances that have the mod installed. The dedicated progress bar shows the percentage and estimated time remaining.
+- Ranked uses the normal Modrinth source order. Ranked files of at least 4 MiB that support HTTP Range are downloaded in 512 KiB chunks with up to 24 parallel connections and a 120-second timeout per chunk. If range downloads are unavailable, ModCheck falls back to the regular downloader. The new jar is moved into place only after the complete file arrives; if the download fails, the existing jar is left unchanged.
+- The CLI `--ranked` path uses the same parallel downloader.
+
 ### Instances and mod checks
 
 - Selecting instance folders detects Minecraft versions from Prism/MultiMC metadata, or from vanilla launcher profiles as a fallback, and selects the matching version. `Update existing mods` uses each instance's own version and lists failed mods with the reason. `Download` still uses the version selected in the box.

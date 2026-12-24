@@ -4,6 +4,7 @@ import com.pistacium.modcheck.util.Downloader
 import com.pistacium.modcheck.util.GameVersionDetector
 import com.pistacium.modcheck.util.Localization
 import com.pistacium.modcheck.util.ModCheckUtils
+import com.pistacium.modcheck.util.RankedUpdater
 import com.pistacium.modcheck.util.SourceUrls
 import kotlinx.serialization.json.*
 import java.io.PrintStream
@@ -11,15 +12,8 @@ import java.nio.file.*
 import kotlin.io.path.extension
 
 object ModCheckCli {
-    private const val RANKED_API = "https://api.modrinth.com/v2/project/mcsr-ranked/version"
     private val ssgInstanceName = Regex("(?i)(?<![a-z])(?:ssg|set.?seed)(?![a-z])")
     private val rankedInstanceName = Regex("(?i)(?<![a-z])ranked(?![a-z])")
-
-    private data class RankedRelease(
-        val version: String,
-        val url: String,
-        val filename: String
-    )
 
     fun run(args: Array<String>): Int {
         return try {
@@ -238,7 +232,7 @@ object ModCheckCli {
             if (instanceName != null && rankedInstanceName.containsMatchIn(instanceName)) {
                 true
             } else {
-                val rankedMod = findRankedMod(modsDir)
+                val rankedMod = RankedUpdater.findInstalled(modsDir)
                 if (rankedMod != null) {
                     println(Localization.text("cli.ranked.found"))
                     true
@@ -460,14 +454,6 @@ object ModCheckCli {
         return null
     }
 
-    private fun findRankedMod(modsDir: Path): Pair<Path, FabricModJson>? {
-        for (jar in listJarFiles(modsDir)) {
-            val fmj = readFabricModJson(jar) ?: continue
-            if (fmj.id == "mcsrranked") return jar to fmj
-        }
-        return null
-    }
-
     private fun listJarFiles(modsDir: Path): List<Path> =
         Files.newDirectoryStream(modsDir).use { stream ->
             stream.filter { Files.isRegularFile(it) && it.extension == "jar" }
@@ -483,7 +469,7 @@ object ModCheckCli {
 
     private fun syncRanked(modsDir: Path, function: String) {
         val release = try {
-            fetchRankedRelease()
+            RankedUpdater.fetchRelease()
         } catch (e: Exception) {
             println(
                 Localization.format(
@@ -494,10 +480,10 @@ object ModCheckCli {
             return
         }
 
-        val installed = findRankedMod(modsDir)
+        val installed = RankedUpdater.findInstalled(modsDir)
         if (installed == null && function == "update") return
 
-        if (installed != null && installed.second.version == release.version) {
+        if (installed != null && installed.mod.version == release.version) {
             println(Localization.text("cli.ranked.upToDate"))
             return
         }
@@ -509,8 +495,7 @@ object ModCheckCli {
             )
         )
         val bytes = try {
-            val preferredUrl = SourceUrls.preferredDownloadUrl(release.url)
-            Downloader.fetchBytes(SourceUrls.downloadUrlCandidates(preferredUrl))
+            RankedUpdater.download(release)
         } catch (e: Exception) {
             println(
                 Localization.format(
@@ -521,14 +506,22 @@ object ModCheckCli {
             return
         }
 
-        val targetName = try {
-            Paths.get(release.filename).fileName?.toString()
-        } catch (_: Exception) {
-            null
-        }?.takeIf { it.isNotBlank() } ?: SourceUrls.fileNameFromUrl(release.url)
-        val target = modsDir.resolve(targetName)
         try {
-            Files.write(target, bytes)
+            val target = RankedUpdater.write(modsDir, release, bytes)
+            if (installed != null && installed.jar != target) {
+                println(Localization.text("cli.ranked.deleteOld"))
+                try {
+                    Files.deleteIfExists(installed.jar)
+                } catch (e: Exception) {
+                    println(
+                        Localization.format(
+                            "cli.ranked.failed",
+                            "detail" to detail(e)
+                        )
+                    )
+                    return
+                }
+            }
         } catch (e: Exception) {
             println(
                 Localization.format(
@@ -539,37 +532,7 @@ object ModCheckCli {
             return
         }
 
-        if (installed != null && installed.first != target) {
-            println(Localization.text("cli.ranked.deleteOld"))
-            try {
-                Files.deleteIfExists(installed.first)
-            } catch (e: Exception) {
-                println(
-                    Localization.format(
-                        "cli.ranked.failed",
-                        "detail" to detail(e)
-                    )
-                )
-                return
-            }
-        }
         println(Localization.text("cli.ranked.complete"))
-    }
-
-    private fun fetchRankedRelease(): RankedRelease {
-        val body = Downloader.fetchText(listOf(RANKED_API))
-        val first = ModCheckUtils.json.parseToJsonElement(body)
-            .jsonArray.firstOrNull()?.jsonObject
-            ?: throw IllegalStateException(Localization.text("cli.error.rankedResponse"))
-        val version = first["version_number"]?.jsonPrimitive?.contentOrNull
-            ?: throw IllegalStateException(Localization.text("cli.error.rankedResponse"))
-        val file = first["files"]?.jsonArray?.firstOrNull()?.jsonObject
-            ?: throw IllegalStateException(Localization.text("cli.error.rankedResponse"))
-        val url = file["url"]?.jsonPrimitive?.contentOrNull
-            ?: throw IllegalStateException(Localization.text("cli.error.rankedResponse"))
-        val filename = file["filename"]?.jsonPrimitive?.contentOrNull
-            ?: throw IllegalStateException(Localization.text("cli.error.rankedResponse"))
-        return RankedRelease(version, url, filename)
     }
 
     private fun displayOs(os: String): String = when (os) {

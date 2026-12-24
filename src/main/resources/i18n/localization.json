@@ -559,6 +559,34 @@
     "cli.ranked.complete": {
       "en": "MCSR Ranked has been downloaded.",
       "zh": "MCSR Ranked 已下载完成。"
+    },
+    "main.ranked.updateButton": {
+      "en": "Update Ranked",
+      "zh": "更新 Ranked"
+    },
+    "main.ranked.progress": {
+      "en": "MCSR Ranked: {percent}%",
+      "zh": "MCSR Ranked：{percent}%"
+    },
+    "main.ranked.remaining": {
+      "en": "Time remaining: {time}",
+      "zh": "剩余时间：{time}"
+    },
+    "main.ranked.remainingCalculating": {
+      "en": "Time remaining: calculating…",
+      "zh": "剩余时间：计算中…"
+    },
+    "main.ranked.upToDate": {
+      "en": "MCSR Ranked is already up to date.",
+      "zh": "MCSR Ranked 已是最新版本。"
+    },
+    "main.ranked.updateComplete": {
+      "en": "MCSR Ranked has been updated.",
+      "zh": "MCSR Ranked 已更新完成。"
+    },
+    "main.ranked.updateFailedTitle": {
+      "en": "MCSR Ranked update failed",
+      "zh": "MCSR Ranked 更新失败"
     }
   },
   "mods": {

@@ -20,6 +20,7 @@ First release of the modded fork. Based on upstream 3.2.0.
 - Centered the Run Type and operating system radio options. The two Optional checkboxes stay left-aligned.
 - Changed the version to `3.2.0-modded`. The window title now credits RedLime and tildejustin as original authors and Perxenate_Acid as the fork maintainer.
 - Restored the upstream CLI and connected it to the current download layer. CLI output uses the same English/Simplified Chinese language setting as the GUI. `--ranked` only syncs MCSR Ranked for 1.16.1, and the ranked jar uses the same Modrinth download path as other Modrinth mods. If every source fails, the installed ranked jar is left unchanged.
+- Added an `Update Ranked` button when a selected instance has MCSR Ranked installed. Ranked downloads now use up to 24 parallel HTTP Range connections in 512 KiB chunks with a per-chunk timeout and show progress and estimated time remaining in a dedicated progress bar. If Range downloads are unavailable or fail, ModCheck falls back to the regular downloader.
 - The Changelog and Check for updates menu items and the startup update check are temporarily disabled with `FeatureFlags.UPDATE_FEATURES_ENABLED = false`. The menu's release links and update-check endpoints point to this fork's releases on Gitee or GitHub, depending on the connection route. The update code is still present.
 
 ### AI use
@@ -48,6 +49,7 @@ Code changes, localization port and documentation for this release were prepared
 - 将侧栏的速通类型和操作系统单选项居中；`可选` 下的两个复选项保持左对齐。
 - 版本号改为 `3.2.0-modded`。窗口标题现在注明原作者 RedLime 和 tildejustin，以及改版作者 Perxenate_Acid。
 - 恢复上游 CLI，并接入当前的下载逻辑。CLI 输出沿用 GUI 的英文/简体中文语言设置。`--ranked` 只在 1.16.1 下同步 MCSR Ranked；ranked 的 jar 使用和其他 Modrinth 模组相同的下载线路。所有来源都失败时，不会改动已安装的 ranked jar。
+- 所选实例中安装了 MCSR Ranked 时，主界面会显示 `更新 Ranked` 按钮。ranked 下载现在最多使用 24 路并行 HTTP Range 连接，按 512 KiB 分块，并设置单块超时；独立的进度条会显示进度和预计剩余时间。Range 下载不可用或失败时，会回退到普通下载逻辑。
 - 通过 `FeatureFlags.UPDATE_FEATURES_ENABLED = false` 暂时关闭了 `改版更新日志`、`检查改版更新` 菜单项和启动时的更新检查。菜单里的发布链接和更新检查地址会按连接方式指向这个 fork 在 Gitee 或 GitHub 上的发布，更新相关代码仍然保留。
 
 ### AI 使用

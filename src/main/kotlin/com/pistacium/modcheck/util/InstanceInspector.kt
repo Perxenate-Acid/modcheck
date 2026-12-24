@@ -26,10 +26,15 @@ object InstanceInspector {
         val versionRange: VersionRange,
         val loader: LoaderInfo,
         val hasSetSpawn: Boolean,
-        val fabricApiJars: List<Path>
+        val fabricApiJars: List<Path>,
+        val rankedJars: List<Path> = emptyList()
     )
 
-    private data class ModScan(val hasSetSpawn: Boolean, val fabricApiJars: List<Path>)
+    private data class ModScan(
+        val hasSetSpawn: Boolean,
+        val fabricApiJars: List<Path>,
+        val rankedJars: List<Path>
+    )
 
     private val json = Json { ignoreUnknownKeys = true }
     private val gameDirNames = setOf(".minecraft", "minecraft")
@@ -57,11 +62,13 @@ object InstanceInspector {
 
         var hasSetSpawn = false
         val fabricApiJars = ArrayList<Path>()
+        val rankedJars = ArrayList<Path>()
         try {
             for (modsDir in modsDirs(selectedPath, context)) {
                 val scan = scanMods(modsDir)
                 hasSetSpawn = hasSetSpawn || scan.hasSetSpawn
                 fabricApiJars.addAll(scan.fabricApiJars)
+                rankedJars.addAll(scan.rankedJars)
             }
         } catch (_: Exception) {
             // Mod scanning is advisory and must not block the UI or downloads.
@@ -74,7 +81,8 @@ object InstanceInspector {
             versionRange = classifyVersion(gameVersion),
             loader = loader,
             hasSetSpawn = hasSetSpawn,
-            fabricApiJars = fabricApiJars.distinct().sortedBy { it.toString() }
+            fabricApiJars = fabricApiJars.distinct().sortedBy { it.toString() },
+            rankedJars = rankedJars.distinct().sortedBy { it.toString() }
         )
     }
 
@@ -142,6 +150,7 @@ object InstanceInspector {
     private fun scanMods(modsDir: Path): ModScan {
         var hasSetSpawn = false
         val fabricApiJars = ArrayList<Path>()
+        val rankedJars = ArrayList<Path>()
 
         try {
             Files.newDirectoryStream(modsDir).use { entries ->
@@ -166,13 +175,16 @@ object InstanceInspector {
                     ) {
                         fabricApiJars.add(jar)
                     }
+                    if (id == "mcsrranked") {
+                        rankedJars.add(jar)
+                    }
                 }
             }
         } catch (_: Exception) {
             // An unreadable mods folder should not break the rest of the UI.
         }
 
-        return ModScan(hasSetSpawn, fabricApiJars)
+        return ModScan(hasSetSpawn, fabricApiJars, rankedJars)
     }
 
     private fun detectLoader(context: GameVersionDetector.Context?): LoaderInfo {
