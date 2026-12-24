@@ -5,7 +5,7 @@ Minecraft 速通模组安装、更新工具。这个 fork 基于 [tildejustin/mo
 
 [English](README.md) | 简体中文
 
-当前发布版本：[3.2.0-modded](https://github.com/Perxenate-Acid/modcheck/releases/tag/3.2.0-modded)。
+当前发布版本：[GitHub 上的 3.2.0-modded](https://github.com/Perxenate-Acid/modcheck/releases/tag/3.2.0-modded) 或 [Gitee 上的 3.2.0-modded](https://gitee.com/Perxenate_Acid/modcheck-modded/releases/tag/3.2.0-modded)。
 
 ## 运行
 
@@ -13,15 +13,57 @@ Minecraft 速通模组安装、更新工具。这个 fork 基于 [tildejustin/mo
 java -jar modcheck-3.2.0-modded.jar
 ```
 
-需要 Java 8 或更高版本，发布页的 jar 可以直接运行。这个改版只保留 GUI，传入的参数会被忽略；原版的命令行入口、`update` 命令和 `--ranked` 参数都已移除。
+需要 Java 8 或更高版本，发布页的 jar 可以直接运行。
+
+不带参数运行会打开 GUI；传入参数则进入 CLI，用法见下面的[命令行（CLI）怎么用](#命令行cli怎么用)。
+
+## 命令行（CLI）怎么用
+
+CLI 是可选的操作方式。要使用它，请在存放 `modcheck-3.2.0-modded.jar` 的文件夹里打开终端（Windows 可以在资源管理器里按住 Shift 右键该文件夹，选“在此处打开 PowerShell 窗口”或“在终端中打开”），再运行下面的命令。
+
+查看所有命令和参数：
+
+```bash
+java -jar modcheck-3.2.0-modded.jar --help
+```
+
+查看 ModCheck 版本：
+
+```bash
+java -jar modcheck-3.2.0-modded.jar version
+```
+
+`download` 会按指定的 Minecraft 版本、RSG/SSG 类型和选项，把推荐的模组装进 `mods` 文件夹；`update` 会扫描指定的 `mods` 文件夹，更新其中已知的模组，下载成功后再删除旧 jar。
+
+用 `--path` 指定实例目录或 mods 目录：
+
+```bash
+java -jar modcheck-3.2.0-modded.jar --path "C:\path\to\instance-or-mods" --version 1.16.1 update
+```
+
+- `--path <directory>`：可以填实例目录、其下的 `.minecraft` 或 `minecraft` 目录，或者直接填 `mods` 目录。Windows 用这个参数。
+- `--instance <name>`：按 PrismLauncher 的默认路径查找实例，只支持 Linux 和 macOS，Windows 不支持。
+- `--version <version>`：指定 Minecraft 版本；不填时从实例（Prism/MultiMC 信息或原版启动器文件）检测，检测不到就用 `1.16.1`。
+- `--category <rsg|ssg>`：指定速通类型；不填时会根据 `INST_NAME` 或已安装的 SSG-only 模组自动判断。
+- `--accessibility`：把无障碍模组也算进来。
+- `--ranked`：在 Minecraft 1.16.1 下同步 MCSR Ranked。ranked 文件只通过镜像下载；没有可用镜像或下载失败时，不会改动已安装的 ranked jar。
+- `debug`：只打印解析出的选项并退出，不改动文件。
+
+从 Prism Launcher 或 MultiMC 启动时，启动器会设置 `INST_DIR` 和 `INST_NAME`。这时前置命令可以直接写：
+
+```bash
+java -jar "C:\path\to\modcheck-3.2.0-modded.jar" update
+```
+
+如果没有提供 `--path`、`--instance`，也没有 `INST_DIR`，CLI 找不到 mods 文件夹。CLI 使用和 GUI 相同的下载层、镜像、代理规则与语言设置；语言取自 `modcheck.json`（首次启动按系统语言），在 GUI 的 `语言` 菜单切换即可。完整参数列表用 `java -jar modcheck-3.2.0-modded.jar help` 查看。
 
 ## 这个改版改了什么
 
 ### 下载与网络
 
 - 模组列表优先读取 Gitee 镜像 `Perxenate_Acid/mcsr-meta`；失败时再试 `meta.mc.sr` 和 Gitee contents API。
-- `legal-mods`、`mc_af-legal-mods` 的下载链接会改走对应的 Gitee 镜像；Modrinth 下载依次尝试全球 CDN、`mod.mcimirror.top` 和普通 CDN。
-- Gitee raw 下载失败时，会通过 contents API 取同一个文件。匿名 API 有频率限制，设置 `GITEE_TOKEN` 或 `GITEE_ACCESS_TOKEN` 可使用个人令牌。
+- 没有系统代理时，`legal-mods`、`mc_af-legal-mods` 的下载链接会改走对应的 Gitee 镜像；Modrinth 下载依次尝试全球 CDN、`mod.mcimirror.top` 和普通 CDN。有代理时的顺序见下一条。
+- Gitee raw 下载失败时，会改用 contents API 取同一个文件。这个备用接口使用 Gitee 的匿名 API，额度不大。个人令牌是可选的，平时不用设置。只有经常遇到 HTTP 403/429 配额错误时，才需要在启动 ModCheck 前，把环境变量 `GITEE_TOKEN`（或 `GITEE_ACCESS_TOKEN`）设成自己的 Gitee 私人令牌。这个令牌只会用于 Gitee contents API 请求。
 - 下载有超时和重试。系统配置了代理时先走代理，再尝试直连；`raw.giteeusercontent.com` 用 AliDNS 的 HTTPS DNS 解析，其他域名在系统 DNS 失败时才回退到它。
 - 检测到系统代理时，下载模组会先试 GitHub 或 Modrinth 的原始地址，镜像只作为备用；没有代理时仍优先走镜像。
 - 窗口顶部会显示一条提示：镜像和官方源可能有约一天的延迟。

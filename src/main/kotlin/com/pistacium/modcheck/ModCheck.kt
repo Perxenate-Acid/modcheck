@@ -31,14 +31,22 @@ object ModCheck {
     const val GITEE_REPO = "Perxenate_Acid/modcheck-modded"
     const val ORIGINAL_GITHUB_REPO = "tildejustin/modcheck"
 
-    @JvmStatic
-    fun main(args: Array<String>) {
-        // The command line interface was removed in this local build.
-        // Arguments are intentionally ignored; always start the GUI.
-        System.setProperty("awt.useSystemAAFontSettings", "on")
-        System.setProperty("swing.aatext", "true")
+    /**
+     * Load the mod list from the Gitee mirror (with the original meta host as
+     * a fallback) and apply the download route for the current proxy state.
+     */
+    fun loadMods(): List<Meta.Mod> =
+        ModCheckUtils.json.decodeFromString<Meta>(
+            Downloader.fetchText(SourceUrls.metadataUrls)
+        ).mods.map { mod ->
+            mod.copy(
+                versions = mod.versions.map { version ->
+                    version.copy(url = SourceUrls.preferredDownloadUrl(version.url))
+                }
+            )
+        }
 
-        FlatDarkLaf.setup()
+    private fun initializeLocalization() {
         val savedLanguage = try {
             ModCheckUtils.readConfig()?.language
         } catch (_: Exception) {
@@ -47,23 +55,28 @@ object ModCheck {
         Localization.setLanguage(
             Localization.Language.fromCode(savedLanguage) ?: Localization.defaultLanguage()
         )
+    }
+
+    @JvmStatic
+    fun main(args: Array<String>) {
+        if (args.isNotEmpty()) {
+            initializeLocalization()
+            val exitCode = ModCheckCli.run(args)
+            if (exitCode != 0) exitProcess(exitCode)
+            return
+        }
+
+        System.setProperty("awt.useSystemAAFontSettings", "on")
+        System.setProperty("swing.aatext", "true")
+
+        FlatDarkLaf.setup()
+        initializeLocalization()
         threadExecutor.submit {
             try {
                 frameInstance = ModCheckFrameFormExt()
 
-                // Get mod list from the Gitee mirror (with the original meta host
-                // as a fallback) and rewrite all download URLs to the configured
-                // mirrors before exposing them to the GUI.
                 setStatus(ModCheckStatus.LOADING_MOD_LIST)
-                val mods = ModCheckUtils.json.decodeFromString<Meta>(
-                    Downloader.fetchText(SourceUrls.metadataUrls)
-                ).mods.map { mod ->
-                    mod.copy(
-                        versions = mod.versions.map { version ->
-                            version.copy(url = SourceUrls.preferredDownloadUrl(version.url))
-                        }
-                    )
-                }
+                val mods = loadMods()
 
                 setStatus(ModCheckStatus.LOADING_AVAILABLE_VERSIONS)
                 val topVersions = mutableListOf("1.16.1", "1.15.2", "1.11.2", "1.8.9", "1.7.10", "1.16.5", "1.12.2", "1.8", "1.12", "20w14infinite")

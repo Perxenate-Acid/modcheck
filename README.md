@@ -5,7 +5,7 @@ Minecraft SpeedRun mod installer and updater. This fork is based on [tildejustin
 
 English | [简体中文](README.zh-CN.md)
 
-Current release: [3.2.0-modded](https://github.com/Perxenate-Acid/modcheck/releases/tag/3.2.0-modded).
+Current release: [3.2.0-modded on GitHub](https://github.com/Perxenate-Acid/modcheck/releases/tag/3.2.0-modded) or [on Gitee](https://gitee.com/Perxenate_Acid/modcheck-modded/releases/tag/3.2.0-modded).
 
 ## Run
 
@@ -13,15 +13,57 @@ Current release: [3.2.0-modded](https://github.com/Perxenate-Acid/modcheck/relea
 java -jar modcheck-3.2.0-modded.jar
 ```
 
-Java 8 or newer is required. The jar attached to the release is ready to run. This fork is GUI-only: arguments are ignored and the original CLI, including `update` and `--ranked`, has been removed.
+Java 8 or newer is required. The jar attached to the release is ready to run.
+
+Run without arguments to open the GUI. Passing arguments starts the CLI instead; see [Using the CLI](#using-the-cli) below.
+
+## Using the CLI
+
+The CLI is optional. To use it, open a terminal in the folder that contains `modcheck-3.2.0-modded.jar` (on Windows, Shift+right-click the folder and choose "Open PowerShell window here" or "Open in Terminal"), then run one of the commands below.
+
+Show all commands and options:
+
+```bash
+java -jar modcheck-3.2.0-modded.jar --help
+```
+
+Check the ModCheck version:
+
+```bash
+java -jar modcheck-3.2.0-modded.jar version
+```
+
+`download` installs the recommended mods for the selected Minecraft version, RSG/SSG category and options. `update` scans the chosen `mods` folder, updates known installed mods, and deletes the old jar after a successful download.
+
+Give ModCheck an instance or mods directory with `--path`:
+
+```bash
+java -jar modcheck-3.2.0-modded.jar --path "C:\path\to\instance-or-mods" --version 1.16.1 update
+```
+
+- `--path <directory>` accepts an instance directory, its `.minecraft` or `minecraft` directory, or the `mods` directory itself. Use this on Windows.
+- `--instance <name>` resolves a PrismLauncher instance on Linux or macOS. Windows does not support this option.
+- `--version <version>` sets the Minecraft version. If omitted, ModCheck reads it from the instance (Prism/MultiMC metadata or vanilla launcher files) and falls back to `1.16.1`.
+- `--category <rsg|ssg>` sets the run type. If omitted, ModCheck detects it from `INST_NAME` or an installed SSG-only mod.
+- `--accessibility` includes accessibility mods.
+- `--ranked` syncs MCSR Ranked for Minecraft 1.16.1. Ranked files are only fetched through a mirror; when no mirror route exists or the download fails, the installed ranked jar is left unchanged.
+- `debug` prints the resolved options and exits without changing files.
+
+Prism Launcher and MultiMC set `INST_DIR` and `INST_NAME` for a pre-launch command. With those variables, the command can be simply:
+
+```bash
+java -jar "C:\path\to\modcheck-3.2.0-modded.jar" update
+```
+
+Without `--path`, `--instance`, or `INST_DIR`, the CLI cannot find the mods folder. The CLI uses the same download layer, mirrors, proxy rules and language setting as the GUI. The language comes from `modcheck.json` (or the system language on first launch); change it in the GUI's `Language` menu. Run `java -jar modcheck-3.2.0-modded.jar help` for the complete option list.
 
 ## Changes in this fork
 
 ### Downloads and networking
 
 - The mod list is loaded from the Gitee mirror `Perxenate_Acid/mcsr-meta`, with `meta.mc.sr` and the Gitee contents API as fallbacks.
-- GitHub downloads from `legal-mods` and `mc_af-legal-mods` go through their Gitee mirrors. Modrinth downloads try the global CDN, `mod.mcimirror.top`, and the regular CDN in that order.
-- If a Gitee raw download fails, ModCheck tries the contents API for the same file. Anonymous API access is rate-limited; set `GITEE_TOKEN` or `GITEE_ACCESS_TOKEN` to use a personal token.
+- Without a system proxy, GitHub downloads from `legal-mods` and `mc_af-legal-mods` go through their Gitee mirrors. Modrinth downloads try the global CDN, `mod.mcimirror.top`, and the regular CDN in that order; the proxied order is described below.
+- If a Gitee raw download fails, ModCheck tries the contents API for the same file. This fallback uses Gitee's anonymous API, which has a small quota. A token is optional and normally not needed. Only if you repeatedly see HTTP 403/429 quota errors, set the environment variable `GITEE_TOKEN` (or `GITEE_ACCESS_TOKEN`) to a personal Gitee token before starting ModCheck. The token is used only for Gitee contents API requests.
 - Downloads have timeouts and retries. ModCheck uses a configured system proxy first and then tries a direct connection. It resolves `raw.giteeusercontent.com` through AliDNS over HTTPS; other hosts fall back to that resolver when system DNS fails.
 - When a system proxy is detected, mod downloads try the original GitHub or Modrinth URL first and use the mirrors only as fallbacks. Without a proxy, the mirrors stay first.
 - A notice at the top of the window says that mirrors can lag the official sources by about one day.

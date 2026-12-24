@@ -19,7 +19,7 @@ First release of the modded fork. Based on upstream 3.2.0.
 - Added the mirror-lag notice at the top of the window.
 - Centered the Run Type and operating system radio options. The two Optional checkboxes stay left-aligned.
 - Changed the version to `3.2.0-modded`. The window title now credits RedLime and tildejustin as original authors and Perxenate_Acid as the fork maintainer.
-- The CLI has been removed. The jar now only starts the GUI and ignores arguments.
+- Restored the upstream CLI and connected it to the current download layer. CLI output uses the same English/Simplified Chinese language setting as the GUI. `--ranked` only syncs MCSR Ranked for 1.16.1, and ranked files are only fetched through a mirror; when no mirror route exists, the installed ranked jar is left unchanged.
 - The Changelog and Check for updates menu items and the startup update check are temporarily disabled with `FeatureFlags.UPDATE_FEATURES_ENABLED = false`. The menu's release links and update-check endpoints point to this fork's releases on Gitee or GitHub, depending on the connection route. The update code is still present.
 
 ### AI use
@@ -47,7 +47,7 @@ Code changes, localization port and documentation for this release were prepared
 - 在窗口顶部增加了镜像延迟提示。
 - 将侧栏的速通类型和操作系统单选项居中；`可选` 下的两个复选项保持左对齐。
 - 版本号改为 `3.2.0-modded`。窗口标题现在注明原作者 RedLime 和 tildejustin，以及改版作者 Perxenate_Acid。
-- 移除了命令行入口。jar 现在只启动 GUI，并忽略传入的参数。
+- 恢复上游 CLI，并接入当前的下载逻辑。CLI 输出沿用 GUI 的英文/简体中文语言设置。`--ranked` 只在 1.16.1 下同步 MCSR Ranked；ranked 文件只通过镜像下载，找不到镜像线路时不会改动已安装的 ranked jar。
 - 通过 `FeatureFlags.UPDATE_FEATURES_ENABLED = false` 暂时关闭了 `改版更新日志`、`检查改版更新` 菜单项和启动时的更新检查。菜单里的发布链接和更新检查地址会按连接方式指向这个 fork 在 Gitee 或 GitHub 上的发布，更新相关代码仍然保留。
 
 ### AI 使用

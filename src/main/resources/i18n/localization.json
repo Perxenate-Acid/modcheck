@@ -354,7 +354,7 @@
     },
     "error.giteeRateLimit": {
       "en": "HTTP {code} (Gitee API rate limit or access denied)",
-      "zh": "HTTP {code}（Gitee API 配额受限或访问被拒绝）"
+      "zh": "HTTP {code}（Gitee API配额受限或访问被拒绝）"
     },
     "error.emptyResponse": {
       "en": "Empty response from {url}",
@@ -395,6 +395,170 @@
     "dialog.chunkcacher.confirm": {
       "en": "Chunkcacher has been detected in your mod folder. As the mod is now illegal, would you like it to be deleted?",
       "zh": "在模组文件夹中检测到Chunkcacher。该模组目前已不过审，是否要删除它？"
+    },
+    "cli.help": {
+      "en": "ModCheck CLI\n\nUsage: java -jar modcheck.jar [options] <download|update>\n\nOptions:\n    --category <rsg|ssg>        Specify the category (default: auto)\n    --version <version>         Specify the Minecraft version (default: detected from the instance, then 1.16.1)\n    --accessibility             Include accessibility mods\n    --ranked                    Include MCSR Ranked (1.16.1 only)\n    --instance <name>           Use a PrismLauncher instance name (Linux/macOS)\n        or\n    --path <directory>          Specify an instance or mods directory\n\n    help, -h, --help            Show this help message\n    version, -v                 Show ModCheck version information\n\nCommands:\n    download                    Download mods\n    update                      Update existing mods\n    debug                       Print the chosen options and exit\n\nEnvironment:\n    INST_DIR                    Default instance or mods path when no path argument is given\n    INST_NAME                   Instance name used for SSG/ranked auto-detection\n\nExamples:\n    java -jar modcheck.jar --category rsg --version 1.16.1 --instance instance1 download\n        Download 1.16.1 RSG mods into instance1\n\nRun without arguments to start the GUI.",
+      "zh": "ModCheck CLI\n\n用法：java -jar modcheck.jar [选项] <download|update>\n\n选项：\n    --category <rsg|ssg>        指定速通类型（默认自动判断）\n    --version <version>         指定 Minecraft 版本（默认从实例读取；读取不到时用 1.16.1）\n    --accessibility             包含无障碍模组\n    --ranked                    包含 MCSR Ranked（仅 1.16.1）\n    --instance <name>           使用 PrismLauncher 实例名（仅 Linux/macOS）\n        或\n    --path <directory>          指定实例目录或 mods 目录\n\n    help, -h, --help            显示此帮助信息\n    version, -v                 显示 ModCheck 版本信息\n\n命令：\n    download                    下载模组\n    update                      更新已安装的模组\n    debug                       打印解析后的选项并退出\n\n环境变量：\n    INST_DIR                    未指定路径参数时默认使用的实例或 mods 目录\n    INST_NAME                   用于自动判断 SSG/ranked 的实例名\n\n示例：\n    java -jar modcheck.jar --category rsg --version 1.16.1 --instance instance1 download\n        把 1.16.1 RSG 模组下载到 instance1\n\n不带参数运行会打开 GUI。"
+    },
+    "cli.version": {
+      "en": "ModCheck version: {version}",
+      "zh": "ModCheck 版本：{version}"
+    },
+    "cli.error.fetchMeta": {
+      "en": "Failed to load the mod list: {detail}",
+      "zh": "加载模组列表失败：{detail}"
+    },
+    "cli.error.invalidCategory": {
+      "en": "Invalid category: {category}",
+      "zh": "无效的速通类型：{category}"
+    },
+    "cli.error.invalidArgument": {
+      "en": "Invalid argument: {argument}",
+      "zh": "无效的参数：{argument}"
+    },
+    "cli.error.multipleActions": {
+      "en": "Cannot specify multiple actions: {argument}",
+      "zh": "不能同时指定多个操作：{argument}"
+    },
+    "cli.error.missingOptionValue": {
+      "en": "Missing value for {option}",
+      "zh": "{option} 缺少参数值"
+    },
+    "cli.error.missingPath": {
+      "en": "Either --path <directory> or --instance <name> is required.",
+      "zh": "必须指定 --path <directory> 或 --instance <name>。"
+    },
+    "cli.error.instanceWindows": {
+      "en": "--instance is not supported on Windows. Use --path <directory> instead.",
+      "zh": "Windows 不支持 --instance，请改用 --path <directory>。"
+    },
+    "cli.error.unknownOs": {
+      "en": "--instance is not supported on this OS: {os}",
+      "zh": "不支持在 {os} 上使用 --instance。"
+    },
+    "cli.error.noModsDirectory": {
+      "en": "No mods directory found at: {path}",
+      "zh": "在 {path} 没有找到 mods 目录。"
+    },
+    "cli.error.unexpected": {
+      "en": "Unexpected error: {detail}",
+      "zh": "发生意外错误：{detail}"
+    },
+    "cli.error.rankedResponse": {
+      "en": "Unexpected response from the Modrinth API.",
+      "zh": "Modrinth API 返回了无法识别的数据。"
+    },
+    "cli.error.downloadFailed": {
+      "en": "Failed to download {modName}: {detail}",
+      "zh": "下载 {modName} 失败：{detail}"
+    },
+    "cli.update.failed": {
+      "en": "Failed to update {modName}: {detail}",
+      "zh": "更新 {modName} 失败：{detail}"
+    },
+    "cli.ranked.failed": {
+      "en": "Failed to sync MCSR Ranked: {detail}",
+      "zh": "同步 MCSR Ranked 失败：{detail}"
+    },
+    "cli.category.foundSsg": {
+      "en": "Found SSG mod {modName}; using SSG category.",
+      "zh": "检测到 SSG 模组 {modName}，使用 SSG 类型。"
+    },
+    "cli.category.noSsg": {
+      "en": "No SSG mods found; using RSG category.",
+      "zh": "没有检测到 SSG 模组，使用 RSG 类型。"
+    },
+    "cli.ranked.found": {
+      "en": "MCSR Ranked found; ranked is enabled.",
+      "zh": "检测到 MCSR Ranked，已启用 ranked。"
+    },
+    "cli.ranked.notFound": {
+      "en": "MCSR Ranked not found; ranked is disabled.",
+      "zh": "没有检测到 MCSR Ranked，已禁用 ranked。"
+    },
+    "cli.options.header": {
+      "en": "Options:",
+      "zh": "选项："
+    },
+    "cli.options.category": {
+      "en": "Category: {category}",
+      "zh": "速通类型：{category}"
+    },
+    "cli.options.os": {
+      "en": "OS: {os}",
+      "zh": "操作系统：{os}"
+    },
+    "cli.options.accessibility": {
+      "en": "Accessibility: {value}",
+      "zh": "无障碍：{value}"
+    },
+    "cli.options.ranked": {
+      "en": "Ranked: {value}",
+      "zh": "Ranked：{value}"
+    },
+    "cli.options.version": {
+      "en": "Version: {version}",
+      "zh": "版本：{version}"
+    },
+    "cli.options.modFolder": {
+      "en": "Mod folder: {path}",
+      "zh": "模组目录：{path}"
+    },
+    "cli.category.rsg": {
+      "en": "Random Seed Glitchless (RSG)",
+      "zh": "随机种子（RSG）"
+    },
+    "cli.category.ssg": {
+      "en": "Set Seed Glitchless (SSG)",
+      "zh": "固定种子（SSG）"
+    },
+    "cli.os.unknown": {
+      "en": "Unknown",
+      "zh": "未知"
+    },
+    "cli.value.yes": {
+      "en": "Yes",
+      "zh": "是"
+    },
+    "cli.value.no": {
+      "en": "No",
+      "zh": "否"
+    },
+    "cli.download.noMatch": {
+      "en": "No mods matched the selection criteria. Nothing to download.",
+      "zh": "没有符合筛选条件的模组，无需下载。"
+    },
+    "cli.download.selected": {
+      "en": "Selected {modName}",
+      "zh": "已选择 {modName}"
+    },
+    "cli.update.upToDate": {
+      "en": "All known mods are up to date.",
+      "zh": "所有已知模组都已是最新版本。"
+    },
+    "cli.update.updating": {
+      "en": "Updating {modName}",
+      "zh": "正在更新 {modName}"
+    },
+    "cli.update.done": {
+      "en": "Updated {count} mod(s). Done.",
+      "zh": "已更新 {count} 个模组。"
+    },
+    "cli.ranked.upToDate": {
+      "en": "MCSR Ranked is up to date.",
+      "zh": "MCSR Ranked 已是最新版本。"
+    },
+    "cli.ranked.noMirror": {
+      "en": "MCSR Ranked cannot be downloaded through a mirror. Skipping it without changing the current install.",
+      "zh": "无法通过镜像下载 MCSR Ranked，跳过且不改动现有安装。"
+    },
+    "cli.ranked.deleteOld": {
+      "en": "Deleting the old MCSR Ranked jar.",
+      "zh": "正在删除旧版 MCSR Ranked jar。"
+    },
+    "cli.ranked.complete": {
+      "en": "MCSR Ranked has been downloaded.",
+      "zh": "MCSR Ranked 已下载完成。"
     }
   },
   "mods": {
